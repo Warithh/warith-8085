@@ -2,6 +2,8 @@
 
 An Intel 8085 learning lab that runs in the browser, including a phone layout and offline use after the first visit.
 
+![The lab: editor, data path and registers](docs/screenshot.png)
+
 ## Open the lab
 
 Open https://warithh.github.io/warith-8085/ on a phone or a computer. On Android, use Chrome and choose **Install app** or **Add to Home screen**. On iPhone, use Safari and choose **Share → Add to Home Screen**. The first visit needs a network connection.
