@@ -4,7 +4,7 @@
   const cpu = new I8085.CPU8085();
   const text = {
     en: {
-      brand: "WARITH 8085", brandSub: "Microprocessor learning lab", offline: "Runs locally · No internet required", desktopApp: "Desktop app",
+      brand: "IT 8085", brandSub: "Microprocessor learning lab", offline: "Runs locally · No internet required", desktopApp: "Desktop app",
       eyebrow: "INTERACTIVE LEARNING LAB", headline: "Understand the", introText: "Write a program, execute it step by step, and watch data move through the processor.",
       architecture: "bit · 64 KB memory", program: "PROGRAM", editorTitle: "Assembly editor", examples: "Examples",
       sampleSum: "Add two numbers", sampleLoop: "Countdown loop", sampleMemory: "Read and write memory", sampleStack: "Use the stack",
@@ -26,7 +26,7 @@
       haltedAt: (pc, n) => `Execution reached HLT at ${pc}H after ${n} instructions.`,
       executedAt: (name, pc, next) => `Executed ${name} at ${pc}H · next PC ${next}H`,
       resetDone: "Processor restored to the program's initial state.", sampleLoaded: "Example loaded. Select Assemble to begin.",
-      about: "8085 processor learning simulator. Runs entirely offline.",
+      about: "IT 8085 · 8085 processor learning simulator. Programmer and creator: Warith Al-Awadi.",
       dataRead: (v, a) => `Read ${v}H from memory at ${a}H`, dataWrite: (v, a) => `Stored ${v}H in memory at ${a}H`,
       stackRead: (v, a) => `Popped ${v}H from stack at ${a}H`, stackWrite: (v, a) => `Pushed ${v}H to stack at ${a}H`,
       registerTransfer: (v) => `Transferred ${v}H between registers and CPU`, programTransfer: (v) => `Fetched ${v}H from program memory`,
@@ -89,7 +89,7 @@ LOOP:   DCR B
   const sampleName = (id) => t(({ sum: "sampleSum", loop: "sampleLoop", memory: "sampleMemory", stack: "sampleStack" })[id]);
   function applyLanguage() {
     document.documentElement.dir = "ltr";
-    document.title = "WARITH 8085";
+    document.title = "IT 8085";
     document.querySelectorAll("[data-i18n]").forEach((element) => { element.textContent = t(element.dataset.i18n); });
     $("#source").setAttribute("aria-label", "8085 assembly editor");
     $("#sampleSelect").setAttribute("aria-label", "Choose a sample");
