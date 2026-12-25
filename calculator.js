@@ -33,7 +33,7 @@
     }
     if (name === "AC") {
       if (operation === "add") return on ? `Low nibbles ${I8085.hex(a & 15)}+${I8085.hex(b & 15)} pass F.` : `Low nibbles ${I8085.hex(a & 15)}+${I8085.hex(b & 15)} stay within 4 bits.`;
-      if (operation === "sub") return on ? `Low nibble ${I8085.hex(a & 15)} is smaller than ${I8085.hex(b & 15)}, so there is a borrow.` : "The low nibble needs no borrow.";
+      if (operation === "sub") return on ? `Low nibble ${I8085.hex(a & 15)} is not smaller than ${I8085.hex(b & 15)}: no borrow, so the complement addition carries out of bit 3.` : `Low nibble ${I8085.hex(a & 15)} is smaller than ${I8085.hex(b & 15)}: a borrow, so nothing carries out of bit 3.`;
       return "This operation does not write the auxiliary carry.";
     }
     if (operation === "add") return on ? `The sum ${a + b} is greater than 255.` : `The sum ${a + b} fits in one byte.`;

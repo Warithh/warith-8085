@@ -1,0 +1,10 @@
+{
+  "name": "warith-8085",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Intel 8085 learning lab: assembler, processor simulator, lessons and exercises",
+  "author": "Warith Al-Awadi",
+  "scripts": {
+    "test": "node --test"
+  }
+}

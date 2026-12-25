@@ -34,6 +34,9 @@
       ...extra,
     };
   }
+  // The 8085 subtracts by adding the complement, so AC is the carry out of bit 3 of
+  // A + NOT(B) + 1: it is 1 when the low digit needs no borrow. Only CY is inverted
+  // into a borrow. (Intel 8080/8085 Assembly Language Programming Manual, SUB: 3EH - 3EH gives AC = 1.)
   function calculate8(operation, left, right) {
     const a = left & 255, b = right & 255;
     if (operation === "add") {
@@ -42,7 +45,7 @@
     }
     if (operation === "sub") {
       const result = (a - b) & 255;
-      return { result, full: a - b, flags: sizeFlags(result, { AC: (a & 15) < (b & 15), CY: a < b }) };
+      return { result, full: a - b, flags: sizeFlags(result, { AC: (a & 15) >= (b & 15), CY: a < b }) };
     }
     if (operation === "mul") {
       const full = a * b;
@@ -59,9 +62,10 @@
     const { result, flags } = calculate8("add", left, right);
     return { result, flags };
   }
-  function parseNumber(text, symbols, line) {
+  function parseNumber(text, symbols, line, pc) {
+    const quoted = text.trim().match(/^(['"])(.)\1$/);
+    if (quoted) return quoted[2].charCodeAt(0);
     const source = text.replace(/\s+/g, "");
-    if (/^'.*'$/.test(source) && source.length >= 3) return source.charCodeAt(1);
     const terms = source.match(/[+-]?[^+-]+/g);
     if (!terms || terms.join("") !== source) {
       throw new AssemblerError(line, `Invalid expression: ${text}`);
@@ -72,11 +76,15 @@
       const sign = item[0] === "-" ? -1 : 1;
       const token = item.replace(/^[+-]/, "").trim();
       let value;
-      if (/^0x[0-9a-f]+$/i.test(token)) value = parseInt(token.slice(2), 16);
+      const name = token.toUpperCase();
+      if (token === "$" && pc !== undefined) value = pc;
+      else if (/^0x[0-9a-f]+$/i.test(token)) value = parseInt(token.slice(2), 16);
+      // A name such as EACH also reads as hexadecimal, so a defined symbol comes first.
+      else if (/^[^\d]/.test(token) && name in symbols) value = symbols[name];
       else if (/^[0-9a-f]+h$/i.test(token)) value = parseInt(token.slice(0, -1), 16);
       else if (/^[01]+b$/i.test(token)) value = parseInt(token.slice(0, -1), 2);
-      else if (/^\d+$/.test(token)) value = Number(token);
-      else if (Object.prototype.hasOwnProperty.call(symbols, token.toUpperCase())) value = symbols[token.toUpperCase()];
+      else if (/^[0-7]+[oq]$/i.test(token)) value = parseInt(token.slice(0, -1), 8);
+      else if (/^\d+d?$/i.test(token)) value = parseInt(token, 10);
       else throw new AssemblerError(line, `Unknown symbol or value: ${token}`);
       result += sign * value;
     }
@@ -119,12 +127,13 @@
     let label = null;
     const colon = source.match(/^([A-Za-z_.$][\w.$]*):\s*(.*)$/);
     if (colon) { label = colon[1].toUpperCase(); source = colon[2].trim(); }
+    if (label && !source) return { label, op: "LABEL", args: [], line };
     const equ = source.match(/^([A-Za-z_.$][\w.$]*)\s+EQU\s+(.+)$/i);
     if (equ) return { label: equ[1].toUpperCase(), op: "EQU", args: [equ[2].trim()], line };
     const pieces = source.match(/^(\S+)(?:\s+(.*))?$/);
     if (!pieces) return null;
     let op = pieces[1].toUpperCase(), rest = pieces[2] || "";
-    if (!label && !/^(?:ORG|DB|DW|DS|EQU|MOV|MVI|LXI|STAX|LDAX|SHLD|LHLD|STA|LDA|XCHG|ADD|ADC|SUB|SBB|ANA|XRA|ORA|CMP|ADI|ACI|SUI|SBI|ANI|XRI|ORI|CPI|INR|DCR|INX|DCX|DAD|RLC|RRC|RAL|RAR|DAA|CMA|STC|CMC|JMP|JNZ|JZ|JNC|JC|JPO|JPE|JP|JM|CALL|CNZ|CZ|CNC|CC|CPO|CPE|CP|CM|RET|RNZ|RZ|RNC|RC|RPO|RPE|RP|RM|RST|PUSH|POP|PCHL|SPHL|XTHL|XCHG|EI|DI|HLT|NOP|IN|OUT|RIM|SIM)$/.test(op)) {
+    if (!label && !/^(?:ORG|END|DB|DW|DS|EQU|MOV|MVI|LXI|STAX|LDAX|SHLD|LHLD|STA|LDA|XCHG|ADD|ADC|SUB|SBB|ANA|XRA|ORA|CMP|ADI|ACI|SUI|SBI|ANI|XRI|ORI|CPI|INR|DCR|INX|DCX|DAD|RLC|RRC|RAL|RAR|DAA|CMA|STC|CMC|JMP|JNZ|JZ|JNC|JC|JPO|JPE|JP|JM|CALL|CNZ|CZ|CNC|CC|CPO|CPE|CP|CM|RET|RNZ|RZ|RNC|RC|RPO|RPE|RP|RM|RST|PUSH|POP|PCHL|SPHL|XTHL|XCHG|EI|DI|HLT|NOP|IN|OUT|RIM|SIM)$/.test(op)) {
       const candidate = source.match(/^([A-Za-z_.$][\w.$]*)\s+(.+)$/);
       if (candidate) { label = candidate[1].toUpperCase(); source = candidate[2]; }
       const next = source.match(/^(\S+)(?:\s+(.*))?$/);
@@ -150,13 +159,15 @@
     RNC: [0xd0, "ret", "NC"], RC: [0xd8, "ret", "C"], RPO: [0xe0, "ret", "PO"],
     RPE: [0xe8, "ret", "PE"], RP: [0xf0, "ret", "P"], RM: [0xf8, "ret", "M"],
   };
+  const byKind = (kind) => Object.fromEntries(Object.entries(COND_OPS).filter(([, row]) => row[1] === kind).map(([name, row]) => [row[0], name]));
+  const JUMPS = byKind("jump"), CALLS = byKind("call"), RETURNS = byKind("ret");
   const BYTE_CODES = { ADI: 0xc6, ACI: 0xce, SUI: 0xd6, SBI: 0xde, ANI: 0xe6, XRI: 0xee, ORI: 0xf6, CPI: 0xfe };
 
   function instructionSize(op, args, line) {
     if (op === "DB") return args.reduce((sum, arg) => sum + (arg.length >= 2 && /^(['"]).*\1$/.test(arg) ? arg.length - 2 : 1), 0);
     if (op === "DW") return args.length * 2;
     if (op === "DS") return args.length === 1 ? 0 : 0;
-    if (["ORG", "EQU"].includes(op)) return 0;
+    if (["ORG", "EQU", "LABEL"].includes(op)) return 0;
     if (FIXED[op] !== undefined || op === "PUSH" || op === "POP" || op === "RST" || op === "STAX" || op === "LDAX" || op === "IN" || op === "OUT") return 1 + ((op === "IN" || op === "OUT") ? 1 : 0);
     if (["MVI"].includes(op) || BYTE_CODES[op] !== undefined) return 2;
     if (["LXI", "SHLD", "LHLD", "STA", "LDA"].includes(op) || COND_OPS[op]?.[1] === "jump" || COND_OPS[op]?.[1] === "call") return 3;
@@ -171,18 +182,18 @@
     if (value < 0) throw new AssemblerError(line, `Invalid register: ${name}`);
     return value;
   }
-  function pairCode(name, line, allowPsw) {
-    const value = PAIRS.indexOf(name.toUpperCase());
+  function pairCode(name, line, stackPair) {
+    const pairs = stackPair ? ["B", "D", "H", "PSW"] : PAIRS;
+    const value = pairs.indexOf(name.toUpperCase());
     if (value >= 0) return value;
-    if (allowPsw && name.toUpperCase() === "PSW") return 3;
     throw new AssemblerError(line, `Invalid register pair: ${name}`);
   }
   function encode(item, symbols, pc) {
     const { op, args, line } = item, bytes = [];
     const value = (arg, max) => {
-      const n = parseNumber(arg, symbols, line);
-      if (n < 0 || n > max) throw new AssemblerError(line, `${arg} out of range`);
-      return n;
+      const n = parseNumber(arg, symbols, line, pc);
+      if (n < -(max + 1) / 2 || n > max) throw new AssemblerError(line, `${arg} out of range`);
+      return n & max;
     };
     const emit16 = (n) => { bytes.push(n & 255, (n >> 8) & 255); };
     const one = (code) => { bytes.push(code); };
@@ -198,7 +209,7 @@
       }
       return bytes;
     }
-    if (op === "DS") return [];
+    if (op === "DS" || op === "LABEL") return [];
     if (FIXED[op] !== undefined) { assertArgs(args, 0, line); one(FIXED[op]); return bytes; }
     if (op === "ORG" || op === "EQU") return bytes;
     if (op === "MOV") {
@@ -208,7 +219,7 @@
       one(0x40 | (d << 3) | s); return bytes;
     }
     if (op === "MVI") { assertArgs(args, 2, line); one(0x06 | (regCode(args[0], line) << 3)); bytes.push(value(args[1], 255)); return bytes; }
-    if (op === "LXI") { assertArgs(args, 2, line); one(0x01 | (pairCode(args[0], line, false) << 4)); emit16(value(args[1], 65535)); return bytes; }
+    if (op === "LXI") { assertArgs(args, 2, line); one(0x01 | (pairCode(args[0], line) << 4)); emit16(value(args[1], 65535)); return bytes; }
     if (["STAX", "LDAX"].includes(op)) {
       assertArgs(args, 1, line);
       const p = args[0].toUpperCase();
@@ -222,7 +233,7 @@
     if (["IN", "OUT"].includes(op)) { assertArgs(args, 1, line); one(op === "IN" ? 0xdb : 0xd3); bytes.push(value(args[0], 255)); return bytes; }
     if (["INR", "DCR"].includes(op)) { assertArgs(args, 1, line); one((op === "INR" ? 0x04 : 0x05) | (regCode(args[0], line) << 3)); return bytes; }
     if (["INX", "DCX", "DAD"].includes(op)) {
-      assertArgs(args, 1, line); const p = pairCode(args[0], line, op !== "DAD");
+      assertArgs(args, 1, line); const p = pairCode(args[0], line);
       one(({ INX: 0x03, DCX: 0x0b, DAD: 0x09 })[op] | (p << 4)); return bytes;
     }
     if (ALU_NAMES.includes(op)) { assertArgs(args, 1, line); one(0x80 | (ALU_NAMES.indexOf(op) << 3) | regCode(args[0], line)); return bytes; }
@@ -239,21 +250,24 @@
 
   function assemble(source) {
     const lines = source.split(/\r?\n/), items = [];
-    lines.forEach((text, index) => {
-      const item = parseLine(text, index + 1);
-      if (item) items.push(item);
-    });
+    let end = null;
+    for (let index = 0; index < lines.length && !end; index++) {
+      const item = parseLine(lines[index], index + 1);
+      if (item && item.op === "END") end = item;
+      else if (item) items.push(item);
+    }
     const symbols = Object.create(null);
     let pc = 0;
     for (const item of items) {
       if (item.op === "EQU") {
         if (!item.label) throw new AssemblerError(item.line, "EQU needs a name");
-        symbols[item.label] = parseNumber(item.args[0], symbols, item.line);
+        assertArgs(item.args, 1, item.line);
+        symbols[item.label] = parseNumber(item.args[0], symbols, item.line, pc);
         continue;
       }
       if (item.op === "ORG") {
         assertArgs(item.args, 1, item.line);
-        pc = parseNumber(item.args[0], symbols, item.line);
+        pc = parseNumber(item.args[0], symbols, item.line, pc);
         if (pc < 0 || pc > 0xffff) throw new AssemblerError(item.line, "ORG address is outside memory");
         continue;
       }
@@ -263,7 +277,7 @@
       }
       if (item.op === "DS") {
         assertArgs(item.args, 1, item.line);
-        const n = parseNumber(item.args[0], symbols, item.line);
+        const n = parseNumber(item.args[0], symbols, item.line, pc);
         if (n < 0 || n > 65536) throw new AssemblerError(item.line, "DS size is out of range");
         item.reserve = n; pc += n;
       } else pc += instructionSize(item.op, item.args, item.line);
@@ -273,7 +287,7 @@
     pc = 0;
     for (const item of items) {
       if (item.op === "EQU") continue;
-      if (item.op === "ORG") { pc = parseNumber(item.args[0], symbols, item.line); continue; }
+      if (item.op === "ORG") { pc = parseNumber(item.args[0], symbols, item.line, pc); continue; }
       if (item.op === "DS") {
         const length = item.reserve || 0;
         listing.push({ address: pc, bytes: [], text: lines[item.line - 1].trim(), line: item.line, reserve: length });
@@ -292,8 +306,33 @@
       pc += encoded.length;
     }
     const entry = listing.find((row) => row.bytes.length && row.bytes.some(() => true));
-    return { memory: bytes, occupied, listing, symbols, entry: entry ? entry.address : 0 };
+    let start = entry ? entry.address : 0;
+    if (end && end.args.length) {
+      start = parseNumber(end.args[0], symbols, end.line, pc);
+      if (start < 0 || start > 0xffff) throw new AssemblerError(end.line, `${end.args[0]} out of range`);
+    }
+    return { memory: bytes, occupied, listing, symbols, entry: start };
   }
+
+  // T-states of each opcode on the 8085. A conditional jump, call or return has the
+  // time of the condition that fails; TAKEN holds what a condition that holds adds.
+  const T_STATES = [
+    4, 10, 7, 6, 4, 4, 7, 4, 0, 10, 7, 6, 4, 4, 7, 4,
+    0, 10, 7, 6, 4, 4, 7, 4, 0, 10, 7, 6, 4, 4, 7, 4,
+    4, 10, 16, 6, 4, 4, 7, 4, 0, 10, 16, 6, 4, 4, 7, 4,
+    4, 10, 13, 6, 10, 10, 10, 4, 0, 10, 13, 6, 4, 4, 7, 4,
+  ];
+  for (let op = 0x40; op < 0xc0; op++) {
+    T_STATES[op] = op === 0x76 ? 5 : (op & 7) === 6 || (op >= 0x70 && op < 0x78) ? 7 : 4;
+  }
+  T_STATES.push(
+    6, 10, 7, 10, 9, 12, 7, 12, 6, 10, 7, 0, 9, 18, 7, 12,
+    6, 10, 7, 10, 9, 12, 7, 12, 6, 0, 7, 10, 9, 0, 7, 12,
+    6, 10, 7, 16, 9, 12, 7, 12, 6, 6, 7, 4, 9, 0, 7, 12,
+    6, 10, 7, 4, 9, 12, 7, 12, 6, 6, 7, 4, 9, 0, 7, 12,
+  );
+  const TAKEN = { 0: 6, 2: 3, 4: 9 };
+  const VECTORS = { TRAP: 0x24, 7.5: 0x3c, 6.5: 0x34, 5.5: 0x2c };
 
   class CPU8085 {
     constructor() { this.reset(); }
@@ -307,6 +346,7 @@
       this.interruptMasks = { 7.5: false, 6.5: false, 5.5: false };
       this.pendingInterrupts = { 7.5: false, 6.5: false, 5.5: false };
       this.sid = 0; this.sod = 0; this.instructionCount = 0;
+      this.trap = false; this.tStates = 0;
     }
     load(program) {
       this.reset();
@@ -352,13 +392,13 @@
         const subtract = operation >= 2, rhs = operand + carry;
         result = subtract ? a - rhs : a + rhs;
         this.flags.CY = subtract ? a < rhs : result > 255;
-        this.flags.AC = subtract ? (a & 15) < ((operand & 15) + carry) : ((a & 15) + (operand & 15) + carry) > 15;
+        this.flags.AC = subtract ? (a & 15) >= ((operand & 15) + carry) : ((a & 15) + (operand & 15) + carry) > 15;
       } else {
         if (operation === 4) { result = a & operand; this.flags.AC = true; }
         else if (operation === 5) { result = a ^ operand; this.flags.AC = false; }
         else if (operation === 6) { result = a | operand; this.flags.AC = false; }
         else {
-          result = a - operand; this.flags.CY = a < operand; this.flags.AC = (a & 15) < (operand & 15);
+          result = a - operand; this.flags.CY = a < operand; this.flags.AC = (a & 15) >= (operand & 15);
         }
         if (operation >= 4 && operation <= 6) this.flags.CY = false;
       }
@@ -366,17 +406,44 @@
       this.setSZP(byte);
       if (operation !== 7) this.reg.A = byte;
     }
+    // Press an interrupt line: "TRAP", "7.5", "6.5" or "5.5". The request stays until it is served.
+    interrupt(line) {
+      if (line === "TRAP") this.trap = true;
+      else this.pendingInterrupts[line] = true;
+    }
+    // The line the processor would serve now, by priority, or null.
+    nextInterrupt() {
+      if (this.trap) return "TRAP";
+      if (!this.interruptsEnabled) return null;
+      return ["7.5", "6.5", "5.5"].find((line) => this.pendingInterrupts[line] && !this.interruptMasks[line]) || null;
+    }
+    serve(line) {
+      const start = this.PC;
+      if (line === "TRAP") this.trap = false; else this.pendingInterrupts[line] = false;
+      this.interruptsEnabled = false; this.eiDelay = 0; this.halted = false;
+      this.push(start);
+      this.PC = VECTORS[line];
+      this.tStates += 12;
+      return {
+        halted: false, pc: start, nextPC: this.PC, opcode: null, interrupt: line, states: 12,
+        name: line === "TRAP" ? "TRAP" : `RST ${line}`,
+        flow: { from: "cpu", to: "stack", action: `Save return address ${hex(start, 4)}H`, value: start, address: this.SP, width: 2 },
+      };
+    }
     condition(code) {
       const flags = [!this.flags.Z, this.flags.Z, !this.flags.CY, this.flags.CY, !this.flags.P, this.flags.P, !this.flags.S, this.flags.S];
       return flags[code];
     }
     step() {
+      const line = this.nextInterrupt();
+      if (line) return this.serve(line);
       if (this.halted) return { halted: true, pc: this.PC, opcode: null };
       const start = this.PC, beforeRegisters = { ...this.reg }, beforeFlags = { ...this.flags }, beforeSP = this.SP;
       const op = this.fetch8();
       const r = op & 7, d = (op >> 3) & 7, pair = (op >> 4) & 3;
       let name = "???";
       let flow = null;
+      let states = T_STATES[op];
       if (op === 0x00) name = "NOP";
       else if (op === 0x76) { this.halted = true; name = "HLT"; }
       else if (op >= 0x40 && op <= 0x7f) {
@@ -411,7 +478,7 @@
         const old = this.readReg(d), result = (old + 1) & 255; this.flags.AC = (old & 15) === 15; this.setSZP(result); this.writeReg(d, result); name = `INR ${REGISTERS[d]}`;
         if (d === 6) flow = { from: "memory", to: "memory", action: `Update memory byte at ${hex(this.pair("H"), 4)}H to ${hex(result)}H`, value: result, address: this.pair("H") };
       } else if ((op & 0xc7) === 0x05) {
-        const old = this.readReg(d), result = (old - 1) & 255; this.flags.AC = (old & 15) === 0; this.setSZP(result); this.writeReg(d, result); name = `DCR ${REGISTERS[d]}`;
+        const old = this.readReg(d), result = (old - 1) & 255; this.flags.AC = (old & 15) !== 0; this.setSZP(result); this.writeReg(d, result); name = `DCR ${REGISTERS[d]}`;
         if (d === 6) flow = { from: "memory", to: "memory", action: `Update memory byte at ${hex(this.pair("H"), 4)}H to ${hex(result)}H`, value: result, address: this.pair("H") };
       } else if (op === 0x02 || op === 0x12) {
         const address = this.pair(op === 0x02 ? "B" : "D"), value = this.reg.A;
@@ -458,6 +525,7 @@
       else if (op === 0xc3 || op === 0xcd || ((op & 0xc7) === 0xc2) || ((op & 0xc7) === 0xc4)) {
         const addr = this.fetch16(), isCall = op === 0xcd || (op & 0xc7) === 0xc4;
         const take = op === 0xc3 || op === 0xcd || this.condition((op >> 3) & 7);
+        if (take && op !== 0xc3 && op !== 0xcd) states += TAKEN[r];
         if (take) {
           if (isCall) {
             const returnAddress = this.PC;
@@ -466,14 +534,15 @@
           } else flow = { from: "program", to: "cpu", action: `Jump to ${hex(addr, 4)}H`, value: addr, address: addr, width: 2 };
           this.PC = addr;
         }
-        name = isCall ? "CALL" : "JMP";
+        name = (isCall ? CALLS : JUMPS)[op];
       } else if (op === 0xc9 || ((op & 0xc7) === 0xc0)) {
         const take = op === 0xc9 || this.condition((op >> 3) & 7);
+        if (take && op !== 0xc9) states += TAKEN[r];
         if (take) {
           const address = this.SP, target = this.pop(); this.PC = target;
           flow = { from: "stack", to: "cpu", action: `Pop return address ${hex(target, 4)}H`, value: target, address, width: 2 };
         }
-        name = "RET";
+        name = RETURNS[op];
       } else if ((op & 0xcf) === 0xc5) {
         const p = pair === 3 ? null : PAIRS[pair];
         const value = p ? this.pair(p) : ((this.reg.A << 8) | (this.flags.S ? 0x80 : 0) | (this.flags.Z ? 0x40 : 0) | (this.flags.AC ? 0x10 : 0) | (this.flags.P ? 4 : 0) | 2 | (this.flags.CY ? 1 : 0));
@@ -521,8 +590,8 @@
       else if (op === 0xfb) { this.eiDelay = 2; name = "EI"; }
       else if (op === 0x20) {
         this.reg.A = (this.sid ? 0x80 : 0) | (this.interruptsEnabled ? 0x08 : 0)
-          | (this.pendingInterrupts[6.5] ? 0x40 : 0) | (this.pendingInterrupts[5.5] ? 0x20 : 0)
-          | (this.pendingInterrupts[7.5] ? 0x10 : 0)
+          | (this.pendingInterrupts[7.5] ? 0x40 : 0) | (this.pendingInterrupts[6.5] ? 0x20 : 0)
+          | (this.pendingInterrupts[5.5] ? 0x10 : 0)
           | (this.interruptMasks[7.5] ? 0x04 : 0) | (this.interruptMasks[6.5] ? 0x02 : 0)
           | (this.interruptMasks[5.5] ? 0x01 : 0);
         name = "RIM";
@@ -532,7 +601,7 @@
           this.interruptMasks[7.5] = !!(a & 0x04); this.interruptMasks[6.5] = !!(a & 0x02); this.interruptMasks[5.5] = !!(a & 0x01);
         }
         if (a & 0x10) this.pendingInterrupts[7.5] = false;
-        if (a & 0x80) this.sod = (a >> 6) & 1;
+        if (a & 0x40) this.sod = (a >> 7) & 1;
         name = "SIM";
       } else {
         throw new Error(`Undefined instruction at ${hex(start, 4)}: ${hex(op)}`);
@@ -556,7 +625,8 @@
         if (this.eiDelay === 0) this.interruptsEnabled = true;
       }
       this.instructionCount++;
-      return { halted: this.halted, pc: start, nextPC: this.PC, opcode: op, name, flow };
+      this.tStates += states;
+      return { halted: this.halted, pc: start, nextPC: this.PC, opcode: op, name, flow, states };
     }
   }
 
