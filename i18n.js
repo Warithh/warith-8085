@@ -33,8 +33,8 @@
     [/^Origin must be.*$/, "عنوان البداية من رقم إلى أربعة أرقام سداسية"],
     [/^Enter machine codes.*$/, "اكتب رموز الآلة أولاً ثم اضغط تجميع"],
   ];
-  let current = "en";
-  try { if (root.localStorage && root.localStorage.getItem(KEY) === "ar") current = "ar"; } catch { /* storage is off */ }
+  let current = "ar";
+  try { if (root.localStorage && root.localStorage.getItem(KEY) === "en") current = "en"; } catch { /* storage is off */ }
   return {
     get current() { return current; },
     set(language) {

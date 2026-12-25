@@ -1,6 +1,6 @@
 # IT 8085
 
-An Intel 8085 lab that runs in the browser: write a program, run it one instruction at a time, and watch the registers, flags, memory and stack. It works on a phone, and offline after the first visit. Arabic and English.
+An Intel 8085 lab that runs in the browser: write a program, run it one instruction at a time, and watch the registers, flags, memory and stack. It works on a phone, and offline after the first visit. It opens in Arabic, and the button at the top switches it to English.
 
 ![The lab: editor, data path and registers](docs/screenshot.png)
 
