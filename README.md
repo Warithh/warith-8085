@@ -1,23 +1,28 @@
-# WARITH 8085
+# IT 8085
 
-An Intel 8085 learning lab that runs in the browser, including a phone layout and offline use after the first visit.
+An Intel 8085 lab that runs in the browser: write a program, run it one instruction at a time, and watch the registers, flags, memory and stack. It works on a phone, and offline after the first visit. Arabic and English.
 
 ![The lab: editor, data path and registers](docs/screenshot.png)
 
-## Open the lab
+**Open it:** https://warithh.github.io/warith-8085/
 
-Open https://warithh.github.io/warith-8085/ on a phone or a computer. On Android, use Chrome and choose **Install app** or **Add to Home screen**. On iPhone, use Safari and choose **Share → Add to Home Screen**. The first visit needs a network connection.
+## What is in it
 
-Choose an example or write a program, then press **Assemble**. Use **Step** for one instruction, **Run** for continuous execution, and **Reset** to return to the start. The phone tabs are Code, Flow, Registers, and Memory. Each tab has **Back**: it returns to Code, and from Code it returns to the previous page.
+- **Lab** (`index.html`): assembler and machine-code editor, single step, run, run to `HLT`, data path, registers, memory, stack, T-states, input ports, and the TRAP and RST 7.5, 6.5 and 5.5 interrupts. **Share** copies a link that holds the program itself; nothing is sent to a server.
+- **Lessons** (`learn.html`): twelve lessons, from `MVI` to delay loops. Each has an example and an exercise that is checked with several inputs. The answer to a wrong program says which cell or register is wrong and what it should hold.
+- **KIT** (`nvis.html`): the 5585A trainer.
+- **Calculator** (`calculator.html`): one-byte arithmetic with the flags the processor would set.
 
-**KIT** opens the trainer on the same processor memory as the lab. **Calculator** adds, subtracts, multiplies, and divides one byte and shows the same flags as the processor. Each page has **Back** to the lab.
+To install it, use **Install app** in Chrome on Android, or **Share → Add to Home Screen** in Safari on iPhone.
 
-## Files
+## Accuracy
 
-- `index.html` — the lab page.
-- `nvis.html` — the 5585A trainer.
-- `calculator.html` — the one-byte calculator.
-- `styles.css`, `nvis.css`, and `calculator.css` — page layout.
-- `app.js`, `core.js`, `nvis.js`, `lab-state.js`, and `calculator.js` — the lab, the 8085 core, and the two tools.
-- `manifest.webmanifest` and `service-worker.js` — installation and offline use.
-- `assets/` — icons, the Atkinson Hyperlegible font, and the MIT-licensed Tabler CSS in `assets/vendor/TABLER-LICENSE.txt`.
+The processor follows the *Intel 8080/8085 Assembly Language Programming Manual*. `tests/reference.test.js` compares it with a second model that adds bit by bit, for every pair of operands and both carries. One point that simulators often get wrong: in a subtraction `AC` is the carry out of bit 3 of the complement addition, so 3EH − 3EH gives `AC` = 1.
+
+The assembler accepts `ORG`, `EQU`, `DB`, `DW`, `DS`, `END`, `$`, and numbers in hexadecimal, decimal, octal and binary. The ten undocumented opcodes are rejected.
+
+## Development
+
+There is no build step and nothing to install. Open `index.html`, or serve the folder. `npm test` runs the tests with Node 20 or later.
+
+`assets/vendor/` holds the MIT-licensed Tabler CSS.

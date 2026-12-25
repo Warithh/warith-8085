@@ -26,6 +26,7 @@
       masks: { ...cpu.interruptMasks },
       halted: cpu.halted,
       count: cpu.instructionCount,
+      states: cpu.tStates,
       memory: encode(cpu.memory),
       ports: encode(cpu.ports),
       view: (extra.view ?? cpu.PC) & 0xffff,
@@ -49,6 +50,7 @@
     Object.assign(cpu.interruptMasks, data.masks || {});
     cpu.halted = Boolean(data.halted);
     cpu.instructionCount = data.count || 0;
+    cpu.tStates = data.states || 0;
     return data;
   }
   async function read() {

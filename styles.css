@@ -574,9 +574,39 @@ a.calculator-open {
   color: white; background: var(--tblr-primary); font-size: 12px; font-weight: 750; text-decoration: none; cursor: pointer;
   box-shadow: 0 4px 10px color-mix(in srgb, var(--tblr-primary) 22%, transparent);
 }
+.language, .install-app {
+  min-height: 32px; border: 1px solid #d9d1c4; border-radius: 6px; padding: 4px 12px;
+  color: var(--tblr-primary); background: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+[data-i18n], .status, .flow-caption b, .flow-caption small, #flowStep, #editorTitle, .listing-empty { unicode-bidi: plaintext; }
+html[lang="ar"] * { letter-spacing: 0; }
+html[lang="ar"] :is([data-i18n], .status, .flow-node small, .flow-caption small, .listing-table th, .listing-empty, .editor-execution, .flow-live, .flow-live span, .muted-label) { font-family: var(--sans); }
+html[lang="ar"] .inputs { direction: rtl; }
+html[lang="ar"] #editorTitle { text-align: left; }
+.install-app[hidden] { display: none; }
+/* One line of code stays one line, so the numbers beside it match. */
+#source, #machineSource { white-space: pre; overflow-x: auto; }
+.mobile-tabs button b { font-weight: inherit; }
+.inputs { margin-top: 12px; border-top: 1px solid #edf0f2; padding-top: 8px; font-size: 12px; }
+.inputs summary { min-height: 28px; color: var(--ink-soft); cursor: pointer; }
+.inputs form, .interrupts { display: grid; gap: 6px; margin-top: 8px; }
+.inputs form { grid-template-columns: 1fr 1fr auto; align-items: end; }
+.inputs label span { display: block; color: var(--muted); }
+.inputs input { width: 100%; min-height: 36px; border: 1px solid var(--line-strong); border-radius: 6px; padding: 4px 8px; background: #fff; font: 14px var(--mono); }
+.interrupts { grid-template-columns: 1fr 1fr; }
+.inputs .button { font-size: 12px; }
 a.calculator-open:hover { background: color-mix(in srgb, var(--tblr-primary) 88%, black); }
 @media (max-width: 900px) {
-  a.calculator-open { min-height: 44px; justify-content: center; padding: 6px 4px; font-size: 13px; }
+  a.calculator-open, .language { min-height: 44px; justify-content: center; padding: 6px 4px; font-size: 13px; }
+  .topbar-actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .topbar-actions [data-it-maker-slot] { grid-column: 1 / -1; }
+  .execution-toolbar .actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .execution-toolbar .button { min-height: 46px; }
+  .page { padding-bottom: 240px; }
+  .editor-gutter { line-height: 28.8px; }
+  .inputs input { min-height: 44px; font-size: 16px; }
+  .inputs summary { min-height: 44px; display: list-item; padding-top: 10px; }
+  .inputs .button { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/8085-192.png">
   <link rel="stylesheet" href="assets/vendor/tabler.min.css">
-  <link rel="stylesheet" href="styles.css?v=184">
+  <link rel="stylesheet" href="styles.css?v=200">
 </head>
 <body data-mobile-view="program">
   <div class="app-shell">
@@ -22,19 +22,21 @@
       </a>
       <div class="topbar-actions">
         <span data-it-maker-slot></span>
-        <a class="calculator-open" href="nvis.html">KIT</a>
-        <a class="calculator-open" href="calculator.html">Calculator</a>
-        <button id="installAppBtn" class="install-app" type="button" hidden>Install app</button>
+        <a class="calculator-open" href="learn.html" data-i18n="lessons">Lessons</a>
+        <a class="calculator-open" href="nvis.html" data-i18n="kit">KIT</a>
+        <a class="calculator-open" href="calculator.html" data-i18n="calculator">Calculator</a>
+        <button id="languageBtn" class="language" type="button" lang="ar">العربية</button>
+        <button id="installAppBtn" class="install-app" type="button" data-i18n="install" hidden>Install app</button>
       </div>
     </header>
 
     <nav class="mobile-tabs" aria-label="Simulator panels">
-      <button type="button" id="mobileBack" class="mobile-back">Back</button>
+      <button type="button" id="mobileBack" class="mobile-back" data-i18n="back">Back</button>
       <div class="mobile-tab-row" role="tablist">
-      <button type="button" role="tab" data-mobile-view="program" aria-controls="editorPanel" aria-selected="true"><span>⌨</span>Code</button>
-      <button type="button" role="tab" data-mobile-view="flow" aria-controls="flowPanel" aria-selected="false"><span>⇄</span>Flow</button>
-      <button type="button" role="tab" data-mobile-view="state" aria-controls="statePanel" aria-selected="false"><span>A</span>Registers</button>
-      <button type="button" role="tab" data-mobile-view="memory" aria-controls="memoryPanel" aria-selected="false"><span>▦</span>Memory</button>
+      <button type="button" role="tab" data-mobile-view="program" aria-controls="editorPanel" aria-selected="true"><span>⌨</span><b data-i18n="tabCode">Code</b></button>
+      <button type="button" role="tab" data-mobile-view="flow" aria-controls="flowPanel" aria-selected="false"><span>⇄</span><b data-i18n="tabFlow">Flow</b></button>
+      <button type="button" role="tab" data-mobile-view="state" aria-controls="statePanel" aria-selected="false"><span>A</span><b data-i18n="tabState">Registers</b></button>
+      <button type="button" role="tab" data-mobile-view="memory" aria-controls="memoryPanel" aria-selected="false"><span>▦</span><b data-i18n="tabMemory">Memory</b></button>
       </div>
     </nav>
 
@@ -44,7 +46,9 @@
           <button id="assembleBtn" class="button btn btn-primary primary"><span class="button-icon">⌘</span><span data-i18n="assemble">Assemble</span><kbd>Ctrl ↵</kbd></button>
           <button id="stepBtn" class="button btn" disabled><span class="button-icon">▷</span><span data-i18n="step">Step</span><kbd>F6</kbd></button>
           <button id="runBtn" class="button btn" disabled><span class="button-icon">▶</span><span data-i18n="run">Run</span><kbd>F5</kbd></button>
+          <button id="endBtn" class="button btn" disabled><span class="button-icon">⇥</span><span data-i18n="runToEnd">To end</span></button>
           <button id="resetBtn" class="button btn icon-button" disabled aria-label="Reset" title="Reset"><span class="button-icon">↺</span><span class="button-text" data-i18n="reset">Reset</span></button>
+          <button id="shareBtn" class="button btn"><span class="button-icon">↗</span><span data-i18n="share">Share</span></button>
         </div>
         <label class="speed-control"><span data-i18n="speed">Speed</span><input id="speed" type="range" min="1" max="12" value="1"><b id="speedValue">1</b><span data-i18n="instructionsPerTick">instruction / tick</span></label>
         <div id="status" class="status" role="status" aria-live="polite" data-i18n="initialStatus">Choose an example or write a program, then assemble it.</div>
@@ -54,7 +58,7 @@
         <section class="panel card editor-panel" id="editorPanel">
           <div class="panel-heading">
             <div class="heading-copy"><span class="section-kicker">01 <i>/</i> <span data-i18n="program">PROGRAM</span></span><h2 id="editorTitle">Assembly Code Editor</h2><span id="editorExecution" class="editor-execution">Not executing</span></div>
-            <label class="sample-select" id="originLabel" hidden><span>Origin</span><input id="machineOrigin" value="0000" maxlength="4" spellcheck="false" aria-label="Origin address"></label>
+            <label class="sample-select" id="originLabel" hidden><span data-i18n="origin">Origin</span><input id="machineOrigin" value="0000" maxlength="4" spellcheck="false" aria-label="Origin address"></label>
             <label class="sample-select" id="sampleLabel"><span data-i18n="examples">Examples</span>
               <select id="sampleSelect" aria-label="Choose a sample">
                 <option value="sum" data-i18n="sampleSum">Add two numbers</option>
@@ -65,8 +69,8 @@
             </label>
           </div>
           <div class="editor-tabs" role="tablist" aria-label="Program input">
-            <button type="button" id="assemblyTab" role="tab" aria-selected="true" aria-controls="assemblyEditor">Assembly</button>
-            <button type="button" id="machineTab" role="tab" aria-selected="false" aria-controls="machinePane">Machine Language Code</button>
+            <button type="button" id="assemblyTab" role="tab" aria-selected="true" aria-controls="assemblyEditor" data-i18n="assembly">Assembly</button>
+            <button type="button" id="machineTab" role="tab" aria-selected="false" aria-controls="machinePane" data-i18n="machine">Machine Language Code</button>
           </div>
           <div class="editor-wrap" id="assemblyEditor">
             <div class="editor-gutter" id="lineNumbers" aria-hidden="true">1</div>
@@ -142,6 +146,21 @@
               <div class="flag" data-flag="CY"><span>CY</span><small data-i18n="carry">Carry</small></div>
             </div>
             <div class="counter"><span data-i18n="instructionsExecuted">Instructions executed</span><b id="instructionCount">0</b></div>
+            <div class="counter"><span data-i18n="clock">T-states</span><b id="stateCount">0</b></div>
+            <details class="inputs">
+              <summary data-i18n="inputs">Inputs and interrupts</summary>
+              <form id="portForm">
+                <label><span data-i18n="port">Port</span><input id="portNumber" value="00" maxlength="2" dir="ltr" autocomplete="off" spellcheck="false"></label>
+                <label><span data-i18n="portValue">Value</span><input id="portInput" value="00" maxlength="2" dir="ltr" autocomplete="off" spellcheck="false"></label>
+                <button type="submit" class="button btn" data-i18n="setPort">Set</button>
+              </form>
+              <div class="interrupts" dir="ltr">
+                <button type="button" class="button btn" data-interrupt="TRAP">TRAP</button>
+                <button type="button" class="button btn" data-interrupt="7.5">RST 7.5</button>
+                <button type="button" class="button btn" data-interrupt="6.5">RST 6.5</button>
+                <button type="button" class="button btn" data-interrupt="5.5">RST 5.5</button>
+              </div>
+            </details>
           </section>
 
           <section class="panel card memory-panel" id="memoryPanel">
@@ -170,7 +189,10 @@
   </div>
   <script src="core.js"></script>
   <script src="lab-state.js"></script>
-  <script src="app.js?v=192"></script>
+  <script src="i18n.js"></script>
+  <script src="lab-arabic.js"></script>
+  <script src="share.js"></script>
+  <script src="app.js?v=200"></script>
   <script src="it-maker.js"></script>
 </body>
 </html>

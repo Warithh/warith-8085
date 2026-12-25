@@ -36,10 +36,26 @@
       duplicateName: "Duplicate name", outOfMemory: "Program exceeds the 64 KB memory space", orgRange: "ORG address is outside memory",
       dsRange: "DS size is out of range", invalidMove: "MOV M,M encodes HLT and is not a valid MOV instruction",
       line: (n, msg) => `Line ${n}: ${msg}`, failure: "Execution error", unknownOpcode: (pc, op) => `Undefined instruction at ${pc}: ${op}`,
+      tabCode: "Code", tabFlow: "Flow", tabState: "Registers", tabMemory: "Memory", back: "Back", lessons: "Lessons", kit: "KIT", calculator: "Calculator", install: "Install app",
+      assembly: "Assembly", machine: "Machine Language Code", editorAssembly: "Assembly Code Editor", origin: "Origin",
+      runToEnd: "To end", share: "Share", clock: "T-states", inputs: "Inputs and interrupts", port: "Port", portValue: "Value", setPort: "Set",
+      notExecuting: "Not executing", entry: (pc) => `Entry ${pc}`, bytes: (n) => `${n} bytes`,
+      columns: ["Address", "Bytes", "Source"],
+      noHalt: (n) => `Stopped after ${n} instructions without reaching HLT. The program may be in an endless loop.`,
+      copied: "Link copied. Anyone who opens it gets this program.", copyThis: "Copy this link:", tooLong: "The program is too long for a link.",
+      opened: "Program opened from a link. Select Assemble to begin.", badLink: "This link does not hold a program.",
+      served: (name, pc) => `${name} was served: PC is now ${pc}H`, requested: (name) => `${name} is waiting. It is served when interrupts are enabled (EI) and it is not masked.`,
+      portSet: (port, value) => `Port ${port}H now gives ${value}H to IN.`, badPort: "Enter a port and a value from 00 to FF.",
+      updated: (name, list) => `${name}: updated ${list}`, memoryUpdated: (a, v) => `Updated memory at ${a}H to ${v}H`,
+      portRead: (v, p) => `Read ${v}H from port ${p}H`, portWrite: (v, p) => `Wrote ${v}H to port ${p}H`,
+      aluMemory: (name, v) => `${name}: ALU result ${v}H from memory operand`, stored: (v, a) => `Stored ${v}H at ${a}H`,
+      jumped: (a) => `Jumped to ${a}H`, toCpu: (name, v) => `${name}: ${v}H → CPU`, executed: (name) => `Executed ${name}`,
+      nodeProgram: "Instructions & data", nodeCpu: "Control unit · ALU", nodeStack: "Grows toward lower addresses", nodePorts: "256 ports",
     },
+    ar: LabArabic,
   };
   const t = (key, ...args) => {
-    const value = text.en[key];
+    const value = text[Lang.current][key] ?? text.en[key];
     return typeof value === "function" ? value(...args) : (value ?? key);
   };
   const samples = {
@@ -83,12 +99,17 @@ LOOP:   DCR B
   };
   let program = null, timer = null, lastStep = null, statusFactory = () => t("initialStatus");
   let flowAnimationVersion = 0, flowAnimationPromise = Promise.resolve(), flowAnimating = false, runTickBusy = false;
+  let inputMode = "assembly";
   let renderedListingProgram = null, renderedListingStep = null, renderedProgramByteCount = 0;
   const source = $("#source");
   source.value = samples.sum.en;
   const sampleName = (id) => t(({ sum: "sampleSum", loop: "sampleLoop", memory: "sampleMemory", stack: "sampleStack" })[id]);
   function applyLanguage() {
-    document.documentElement.dir = "ltr";
+    document.documentElement.lang = Lang.current;
+    $("#languageBtn").textContent = Lang.current === "ar" ? "English" : "العربية";
+    $("#languageBtn").lang = Lang.current === "ar" ? "en" : "ar";
+    $("#editorTitle").textContent = t(inputMode === "machine" ? "machine" : "editorAssembly");
+    renderedListingProgram = null;
     document.title = "IT 8085";
     document.querySelectorAll("[data-i18n]").forEach((element) => { element.textContent = t(element.dataset.i18n); });
     $("#source").setAttribute("aria-label", "8085 assembly editor");
@@ -105,6 +126,8 @@ LOOP:   DCR B
     render();
     setStatus(statusFactory());
   }
+  // HLT stops the processor until an interrupt it accepts arrives.
+  const stopped = () => cpu.halted && !cpu.nextInterrupt();
   function setStatus(message, kind) {
     const element = $("#status");
     statusFactory = typeof message === "function" ? message : () => message;
@@ -135,7 +158,7 @@ LOOP:   DCR B
     $("#lineNumbers").replaceChildren(numbers);
   }
   function translateError(error) {
-    const message = error.message || String(error);
+    const message = Lang.error(error.message || String(error));
     return error.line ? t("line", error.line, message) : message;
   }
   function flagsByte() {
@@ -217,7 +240,7 @@ LOOP:   DCR B
       const table = document.createElement("table");
       table.className = "listing-table";
       const thead = document.createElement("thead"), heading = document.createElement("tr");
-      for (const value of ["Address", "Bytes", "Source"]) {
+      for (const value of t("columns")) {
         const th = document.createElement("th");
         th.textContent = value;
         heading.append(th);
@@ -242,7 +265,7 @@ LOOP:   DCR B
       renderedProgramByteCount = shown.occupied.reduce((sum, byte) => sum + byte, 0);
       container.dataset.activeAddress = "";
     }
-    $("#programSize").textContent = `${renderedProgramByteCount} bytes`;
+    $("#programSize").textContent = t("bytes", renderedProgramByteCount);
     const activeAddress = lastStep ? lastStep.pc : cpu.PC;
     const active = container.querySelector(`tr[data-address="${activeAddress}"]`);
     container.querySelectorAll("tr").forEach((row) => row.classList.toggle("current", row === active));
@@ -262,7 +285,7 @@ LOOP:   DCR B
     const route = flow.from === "cpu" ? ["cpu", flow.to]
       : flow.to === "cpu" ? [flow.from, "cpu"]
         : [flow.from, "cpu", flow.to];
-    const names = { program: "Program memory", cpu: "Processor", registers: "Registers", memory: "Data memory", stack: "Stack", ports: "I/O ports" };
+    const names = { program: t("programMemory"), cpu: t("processor"), registers: t("registers"), memory: t("dataMemory"), stack: t("stack"), ports: t("ioPorts") };
     const value = flow.value === undefined ? null : I8085.hex(flow.value, flow.width === 2 ? 4 : 2);
     const address = I8085.hex(flow.address == null ? lastStep.pc : flow.address, 4);
     const changedState = flow.changes && [
@@ -270,28 +293,28 @@ LOOP:   DCR B
       ...flow.changes.flags,
       ...(flow.changes.stackPointer ? ["SP"] : []),
     ];
-    const action = changedState?.length ? `${lastStep.name}: updated ${changedState.join(", ")}`
-      : flow.from === "memory" && flow.to === "memory" ? `Updated memory at ${address}H to ${value}H`
-        : flow.from === "ports" ? `Read ${value}H from port ${I8085.hex(flow.address, 2)}H`
-          : flow.to === "ports" ? `Wrote ${value}H to port ${I8085.hex(flow.address, 2)}H`
-            : flow.from === "memory" && flow.to === "cpu" ? `${lastStep.name}: ALU result ${value}H from memory operand`
+    const action = changedState?.length ? t("updated", lastStep.name, changedState.join(", "))
+      : flow.from === "memory" && flow.to === "memory" ? t("memoryUpdated", address, value)
+        : flow.from === "ports" ? t("portRead", value, I8085.hex(flow.address, 2))
+          : flow.to === "ports" ? t("portWrite", value, I8085.hex(flow.address, 2))
+            : flow.from === "memory" && flow.to === "cpu" ? t("aluMemory", lastStep.name, value)
             : flow.from === "memory" && flow.to === "registers" ? t("dataRead", value, address)
               : flow.from === "registers" && flow.to === "memory" ? t("dataWrite", value, address)
                 : flow.from === "stack" ? t("stackRead", value, address)
                   : flow.to === "stack" ? t("stackWrite", value, address)
-                    : flow.from === "program" && flow.to === "memory" ? `Stored ${value}H at ${address}H`
-                      : flow.from === "program" && flow.to === "cpu" && lastStep.name === "JMP" ? `Jumped to ${address}H`
+                    : flow.from === "program" && flow.to === "memory" ? t("stored", value, address)
+                      : flow.from === "program" && flow.to === "cpu" && flow.width === 2 ? t("jumped", address)
                         : flow.from === "program" && value !== null ? t("programTransfer", value)
-                          : flow.from === "registers" && flow.to === "cpu" ? `${lastStep.name}: ${value}H → CPU`
+                          : flow.from === "registers" && flow.to === "cpu" ? t("toCpu", lastStep.name, value)
                             : value !== null ? t("registerTransfer", value)
-                              : `Executed ${lastStep.name}`;
+                              : t("executed", lastStep.name);
     $("#flowStep").textContent = action;
-    $("#flowDescription").textContent = `${names[flow.from] || flow.from} → ${names[flow.to] || flow.to}`;
+    $("#flowDescription").textContent = `${names[flow.from] || flow.from} ${Lang.current === "ar" ? "←" : "→"} ${names[flow.to] || flow.to}`;
     const isPortTransfer = flow.from === "ports" || flow.to === "ports";
     $("#flowAddress").textContent = flow.address == null ? t("instructionAt", address)
-      : `${isPortTransfer ? "Port" : t("address")} ${I8085.hex(flow.address, isPortTransfer ? 2 : 4)}H`;
+      : `${isPortTransfer ? t("port") : t("address")} ${I8085.hex(flow.address, isPortTransfer ? 2 : 4)}H`;
     $("#flowData").textContent = flow.value === undefined ? "—" : `${I8085.hex(flow.value, flow.width === 2 ? 4 : 2)}H`;
-    $("#programFlowValue").textContent = `PC: ${I8085.hex(lastStep.pc, 4)} · ${I8085.hex(lastStep.opcode)}H`;
+    $("#programFlowValue").textContent = `PC: ${I8085.hex(lastStep.pc, 4)}${lastStep.opcode === null ? "" : ` · ${I8085.hex(lastStep.opcode)}H`}`;
     $("#cpuFlowValue").textContent = `${lastStep.name} · PC: ${I8085.hex(cpu.PC, 4)}`;
     $("#registerFlowValue").textContent = `A: ${I8085.hex(cpu.reg.A)} · HL: ${I8085.hex(cpu.pair("H"), 4)}`;
     const stackAddress = flow.address;
@@ -301,8 +324,8 @@ LOOP:   DCR B
     $("#memoryFlowValue").textContent = flow.address !== undefined && (flow.from === "memory" || flow.to === "memory")
       ? `@${I8085.hex(flow.address, 4)}: ${I8085.hex(cpu.memory[flow.address])}${flow.width === 2 ? ` ${I8085.hex(cpu.memory[(flow.address + 1) & 0xffff])}` : ""}`
       : "64 KB";
-    if (isPortTransfer) $("#portsFlowValue").textContent = `Port ${I8085.hex(flow.address, 2)}: ${I8085.hex(cpu.ports[flow.address])}`;
-    else $("#portsFlowValue").textContent = "256 ports";
+    if (isPortTransfer) $("#portsFlowValue").textContent = `${t("port")} ${I8085.hex(flow.address, 2)}: ${I8085.hex(cpu.ports[flow.address])}`;
+    else $("#portsFlowValue").textContent = t("nodePorts");
     if (flow.address !== undefined && ["memory", "stack"].some((part) => flow.from === part || flow.to === part)) {
       const addr = flow.to === "stack" ? cpu.SP : flow.from === "stack" ? (cpu.SP - (flow.width || 1)) & 0xffff : flow.address;
       $("#memoryAddress").value = I8085.hex(addr & 0xfff0, 4);
@@ -400,7 +423,7 @@ LOOP:   DCR B
       if (version !== flowAnimationVersion) return;
       flowAnimating = false;
       map.classList.remove("animating");
-      if (program && !timer && !cpu.halted) $("#stepBtn").disabled = false;
+      if (program && !timer && !stopped()) $("#stepBtn").disabled = false;
     });
   }
   function clearFlow() {
@@ -415,12 +438,12 @@ LOOP:   DCR B
     $("#flowDescription").textContent = t("flowDescription");
     $("#flowAddress").textContent = t("flowPrompt");
     $("#flowData").textContent = "—";
-    $("#programFlowValue").textContent = "Instructions & data";
-    $("#cpuFlowValue").textContent = "Control unit · ALU";
+    $("#programFlowValue").textContent = t("nodeProgram");
+    $("#cpuFlowValue").textContent = t("nodeCpu");
     $("#memoryFlowValue").textContent = "64 KB";
     $("#registerFlowValue").textContent = `A: ${I8085.hex(cpu.reg.A)} · HL: ${I8085.hex(cpu.pair("H"), 4)}`;
-    $("#stackFlowValue").textContent = "Grows toward lower addresses";
-    $("#portsFlowValue").textContent = "256 ports";
+    $("#stackFlowValue").textContent = t("nodeStack");
+    $("#portsFlowValue").textContent = t("nodePorts");
   }
   function pulse(element) {
     if (!element) return;
@@ -463,10 +486,11 @@ LOOP:   DCR B
     $("#regPC").textContent = I8085.hex(cpu.PC, 4);
     $("#regSP").textContent = I8085.hex(cpu.SP, 4);
     $("#instructionCount").textContent = cpu.instructionCount.toLocaleString("en-US");
+    $("#stateCount").textContent = cpu.tStates.toLocaleString("en-US");
     const execution = $("#editorExecution");
     execution.textContent = lastStep
       ? `PC ${I8085.hex(lastStep.pc, 4)} · ${lastStep.name}`
-      : program ? `Entry ${I8085.hex(program.entry, 4)}` : "Not executing";
+      : program ? t("entry", I8085.hex(program.entry, 4)) : t("notExecuting");
     execution.classList.toggle("active", !!lastStep);
     updateLineNumbers();
     for (const [name, value] of Object.entries(cpu.flags)) document.querySelector(`[data-flag="${name}"]`).classList.toggle("active", value);
@@ -474,12 +498,12 @@ LOOP:   DCR B
     renderStack();
     if (inputMode === "machine") renderMachinePreview();
     else renderListing();
-    $("#stepBtn").disabled = !program || cpu.halted || !!timer || flowAnimating;
+    $("#stepBtn").disabled = !program || stopped() || !!timer || flowAnimating;
+    $("#endBtn").disabled = !program || stopped();
     $("#runBtn").disabled = !program;
     $("#resetBtn").disabled = !program;
   }
-  let inputMode = "assembly";
-  const builtProgram = { assembly: null, machine: null };
+    const builtProgram = { assembly: null, machine: null };
   function setInputMode(mode) {
     inputMode = mode;
     const machine = mode === "machine";
@@ -488,7 +512,7 @@ LOOP:   DCR B
     $("#originLabel").hidden = !machine;
     $("#assemblyTab").setAttribute("aria-selected", String(!machine));
     $("#machineTab").setAttribute("aria-selected", String(machine));
-    $("#editorTitle").textContent = machine ? "Machine Language Code" : "Assembly Code Editor";
+    $("#editorTitle").textContent = t(machine ? "machine" : "editorAssembly");
     if (timer) { clearInterval(timer); timer = null; }
     $("#runBtn").innerHTML = `<span class="button-icon">▶</span><span data-i18n="run">${t("run")}</span><kbd>F5</kbd>`;
     const chosen = builtProgram[mode];
@@ -523,16 +547,16 @@ LOOP:   DCR B
       const decoded = I8085.loadMachine($("#machineSource").value, machineOrigin());
       if (!decoded.listing.length) {
         renderListing(null);
-        $("#programSize").textContent = "Not assembled";
+        $("#programSize").textContent = t("notAssembled");
         return;
       }
       renderListing(decoded);
     } catch (error) {
       const container = $("#listing");
       container.className = "listing-empty";
-      container.textContent = error.message;
+      container.textContent = Lang.error(error.message);
       renderedListingProgram = null;
-      $("#programSize").textContent = "Not assembled";
+      $("#programSize").textContent = t("notAssembled");
     }
   }
   let labReady = false;
@@ -565,7 +589,7 @@ LOOP:   DCR B
     }
   }
   function step(shouldRender = true) {
-    if (!program || cpu.halted) return;
+    if (!program || stopped()) return;
     try {
       const before = { reg: { ...cpu.reg }, flags: { ...cpu.flags }, PC: cpu.PC, SP: cpu.SP };
       lastStep = cpu.step();
@@ -577,7 +601,8 @@ LOOP:   DCR B
         setStatus(() => t("haltedAt", I8085.hex(lastStep.pc, 4), cpu.instructionCount), "success");
       } else {
         setStateKey(timer ? "running" : "ready", timer ? "running" : undefined);
-        setStatus(() => t("executedAt", lastStep.name, I8085.hex(lastStep.pc, 4), I8085.hex(cpu.PC, 4)));
+        const { name, pc, interrupt } = lastStep, next = I8085.hex(cpu.PC, 4);
+        setStatus(() => (interrupt ? t("served", name, next) : t("executedAt", name, I8085.hex(pc, 4), next)));
       }
       if (shouldRender) render();
       persist();
@@ -595,7 +620,7 @@ LOOP:   DCR B
     render();
   }
   function run() {
-    if (!program || cpu.halted) return;
+    if (!program || stopped()) return;
     if (timer) { pause(); return; }
     setStateKey("running", "running");
     $("#runBtn").innerHTML = `<span class="button-icon">Ⅱ</span><span data-i18n="pause">${t("pause")}</span><kbd>F5</kbd>`;
@@ -605,7 +630,7 @@ LOOP:   DCR B
       try {
         if (flowAnimating) await flowAnimationPromise;
         const count = Number($("#speed").value);
-        for (let i = 0; i < count && !cpu.halted && timer; i++) {
+        for (let i = 0; i < count && !stopped() && timer; i++) {
           step(true);
           await flowAnimationPromise;
         }
@@ -615,6 +640,87 @@ LOOP:   DCR B
       }
     }, 420);
   }
+  // Runs without the animation, for loops that would take minutes to watch.
+  function runToEnd() {
+    if (!program || stopped()) return;
+    pause();
+    const deadline = performance.now() + 1500;
+    let count = 0;
+    try {
+      while (!stopped() && (++count % 1000 || performance.now() < deadline)) lastStep = cpu.step();
+    } catch (error) {
+      setStateKey("error", "halted");
+      setStatus(translateError(error), "error");
+      render();
+      return;
+    }
+    clearFlow();
+    setFlow(lastStep.flow, false);
+    if (stopped()) {
+      setStateKey("halted", "halted");
+      setStatus(() => t("haltedAt", I8085.hex(lastStep.pc, 4), cpu.instructionCount), "success");
+    } else {
+      setStateKey("stopped");
+      setStatus(() => t("noHalt", count.toLocaleString("en-US")), "error");
+    }
+    render();
+    persist();
+  }
+  async function shareProgram() {
+    const machine = inputMode === "machine";
+    let link;
+    try {
+      link = await Share.link({ source: machine ? $("#machineSource").value : source.value, mode: inputMode, origin: $("#machineOrigin").value }, location.href);
+    } catch {
+      setStatus(() => t("tooLong"), "error");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(link);
+      setStatus(() => t("copied"), "success");
+    } catch {
+      window.prompt(t("copyThis"), link);
+    }
+  }
+  async function openShared() {
+    const code = Share.fromHash(location.hash);
+    if (!code) return false;
+    history.replaceState(null, "", location.pathname + location.search);
+    const shared = await Share.decode(code);
+    labReady = true;
+    if (!shared) { setStatus(() => t("badLink"), "error"); return true; }
+    builtProgram.assembly = null;
+    builtProgram.machine = null;
+    if (shared.mode === "machine") {
+      $("#machineSource").value = shared.source;
+      $("#machineOrigin").value = shared.origin.toUpperCase();
+    } else source.value = shared.source;
+    setInputMode(shared.mode);
+    if (shared.mode === "machine") renderMachinePreview();
+    setStatus(() => t("opened"));
+    return true;
+  }
+  $("#endBtn").addEventListener("click", runToEnd);
+  $("#shareBtn").addEventListener("click", shareProgram);
+  $("#languageBtn").addEventListener("click", () => { Lang.set(Lang.current === "ar" ? "en" : "ar"); applyLanguage(); });
+  $("#portForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const [port, value] = [$("#portNumber").value.trim(), $("#portInput").value.trim()];
+    if (![port, value].every((part) => /^[0-9A-F]{1,2}$/i.test(part))) { setStatus(() => t("badPort"), "error"); return; }
+    cpu.ports[parseInt(port, 16)] = parseInt(value, 16);
+    setStatus(() => t("portSet", port.toUpperCase().padStart(2, "0"), value.toUpperCase().padStart(2, "0")));
+    persist();
+  });
+  document.querySelectorAll("[data-interrupt]").forEach((button) => {
+    button.addEventListener("click", () => {
+      cpu.interrupt(button.dataset.interrupt);
+      setStatus(() => t("requested", button.textContent));
+      if (program && !stopped() && !timer) setStateKey("ready");
+      render();
+    });
+  });
+  const DRAFT = "it8085-draft";
+  const saveDraft = () => { try { localStorage.setItem(DRAFT, source.value); } catch { /* storage is off or full */ } };
   $("#assemblyTab").addEventListener("click", () => setInputMode("assembly"));
   $("#machineTab").addEventListener("click", () => { setInputMode("machine"); renderMachinePreview(); });
   $("#machineSource").addEventListener("input", renderMachinePreview);
@@ -633,7 +739,7 @@ LOOP:   DCR B
     lastStep = null;
     clearFlow();
     setStateKey("ready");
-    setStatus(t("resetDone"));
+    setStatus(() => t("resetDone"));
     render();
     persist();
   });
@@ -653,6 +759,7 @@ LOOP:   DCR B
   $("#sampleSelect").addEventListener("change", (event) => {
     pause();
     fillSample(event.target.value);
+    saveDraft();
     program = null;
     builtProgram.assembly = null;
     builtProgram.machine = null;
@@ -660,14 +767,14 @@ LOOP:   DCR B
     cpu.reset();
     clearFlow();
     setStateKey("stopped");
-    setStatus(t("sampleLoaded"));
+    setStatus(() => t("sampleLoaded"));
     if (inputMode === "machine") renderMachinePreview();
     render();
   });
   $("#speed").addEventListener("input", (event) => { $("#speedValue").textContent = event.target.value; });
   $("#memoryAddress").addEventListener("change", renderMemory);
   $("#memoryAddress").addEventListener("keydown", (event) => { if (event.key === "Enter") renderMemory(); });
-  source.addEventListener("input", updateLineNumbers);
+  source.addEventListener("input", () => { updateLineNumbers(); saveDraft(); });
   source.addEventListener("scroll", () => { $("#lineNumbers").scrollTop = source.scrollTop; });
   source.addEventListener("keydown", (event) => {
     if (event.key === "Tab") {
@@ -675,6 +782,7 @@ LOOP:   DCR B
       const start = source.selectionStart;
       source.setRangeText("    ", start, source.selectionEnd, "end");
       updateLineNumbers();
+      saveDraft();
     }
   });
   document.addEventListener("keydown", (event) => {
@@ -725,7 +833,8 @@ LOOP:   DCR B
     installButton.hidden = true;
   });
   if ("serviceWorker" in navigator && window.isSecureContext && location.protocol !== "file:") {
-    let refreshing = false;
+    // The first visit has nothing old on screen, so only an update reloads the page.
+    let refreshing = !navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (refreshing) return;
       refreshing = true;
@@ -748,9 +857,11 @@ LOOP:   DCR B
     document.querySelectorAll(".flow-node").forEach((node) => flowObserver.observe(node));
   } else window.addEventListener("resize", updateFlowWires);
   fillSample("sum");
+  try { source.value = localStorage.getItem(DRAFT) || source.value; } catch { /* keep the example */ }
   applyLanguage();
   window.addEventListener("pagehide", persist);
-  LabState.read().then((saved) => {
+  window.addEventListener("hashchange", openShared);
+  Promise.all([LabState.read(), openShared()]).then(([saved]) => {
     if (labReady) return;
     labReady = true;
     if (saved) {
@@ -758,10 +869,10 @@ LOOP:   DCR B
       program = { memory: cpu.memory.slice(), entry: saved.entry, occupied: new Uint8Array(65536), listing: [] };
       builtProgram.assembly = program;
       setStateKey(cpu.halted ? "halted" : "ready");
-      setStatus(t("resetDone"));
+      setStatus(() => t("resetDone"));
     } else {
       setStateKey("stopped");
-      setStatus(t("initialStatus"));
+      setStatus(() => t("initialStatus"));
     }
     render();
   });
