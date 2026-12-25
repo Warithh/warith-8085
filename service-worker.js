@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "warith-8085-v2.0.0";
+const CACHE_NAME = "warith-8085-v2.1.0";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -22,11 +22,14 @@ const APP_SHELL = [
   "./styles.css",
   "./app.js",
   "./core.js",
-  "./it-maker.js",
-  "./assets/fonts/AtkinsonHyperlegible-Regular.ttf",
-  "./assets/fonts/AtkinsonHyperlegible-Bold.ttf",
+  "./theme.css",
+  "./pages.js",
+  "./maker-card.js",
+  "./maker-portrait.webp",
+  "./assets/fonts/alexandria-arabic-wght-normal.woff2",
+  "./assets/fonts/alexandria-latin-wght-normal.woff2",
+  "./assets/fonts/jetbrains-mono-latin-wght-normal.woff2",
   "./manifest.webmanifest",
-  "./assets/vendor/tabler.min.css",
   "./assets/8085-192.png",
   "./assets/8085-512.png",
 ];

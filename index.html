@@ -1,63 +1,62 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f4f7fb">
+  <meta name="theme-color" content="#241f30">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; frame-src 'none'">
   <title>IT 8085</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/8085-192.png">
-  <link rel="stylesheet" href="assets/vendor/tabler.min.css">
-  <link rel="stylesheet" href="styles.css?v=200">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="styles.css?v=210">
 </head>
 <body data-mobile-view="program">
   <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="IT 8085">
-        <span class="brand-chip">85</span>
-        <span class="brand-copy"><strong data-i18n="brand">IT 8085</strong><small data-i18n="brandSub">Microprocessor learning lab</small></span>
-      </a>
-      <div class="topbar-actions">
-        <span data-it-maker-slot></span>
-        <a class="calculator-open" href="learn.html" data-i18n="lessons">Lessons</a>
-        <a class="calculator-open" href="nvis.html" data-i18n="kit">KIT</a>
-        <a class="calculator-open" href="calculator.html" data-i18n="calculator">Calculator</a>
-        <button id="languageBtn" class="language" type="button" lang="ar">العربية</button>
-        <button id="installAppBtn" class="install-app" type="button" data-i18n="install" hidden>Install app</button>
-      </div>
-    </header>
+    <header class="bar">
+    <a class="brand" href="index.html" aria-label="IT 8085"><span class="package" aria-hidden="true">8085</span>IT 8085</a>
+    <nav class="pages" aria-label="Pages">
+      <a href="index.html" data-nav="lab" aria-current="page">المختبر</a>
+      <a href="learn.html" data-nav="lessons">الدروس</a>
+      <a href="nvis.html" data-nav="kit">الكيت</a>
+      <a href="calculator.html" data-nav="calculator">الحاسبة</a>
+    </nav>
+    <div class="bar-end">
+      <a class="credit" href="#maker" data-nav="credit">تصميم وارث العوادي</a>
+      <button id="installAppBtn" type="button" data-i18n="install" hidden>Install app</button>
+      <button id="languageBtn" type="button" lang="en">English</button>
+    </div>
+  </header>
 
     <nav class="mobile-tabs" aria-label="Simulator panels">
-      <button type="button" id="mobileBack" class="mobile-back" data-i18n="back">Back</button>
       <div class="mobile-tab-row" role="tablist">
-      <button type="button" role="tab" data-mobile-view="program" aria-controls="editorPanel" aria-selected="true"><span>⌨</span><b data-i18n="tabCode">Code</b></button>
-      <button type="button" role="tab" data-mobile-view="flow" aria-controls="flowPanel" aria-selected="false"><span>⇄</span><b data-i18n="tabFlow">Flow</b></button>
-      <button type="button" role="tab" data-mobile-view="state" aria-controls="statePanel" aria-selected="false"><span>A</span><b data-i18n="tabState">Registers</b></button>
-      <button type="button" role="tab" data-mobile-view="memory" aria-controls="memoryPanel" aria-selected="false"><span>▦</span><b data-i18n="tabMemory">Memory</b></button>
+      <button type="button" role="tab" data-mobile-view="program" aria-controls="editorPanel" aria-selected="true"><b data-i18n="tabCode">Code</b></button>
+      <button type="button" role="tab" data-mobile-view="flow" aria-controls="flowPanel" aria-selected="false"><b data-i18n="tabFlow">Flow</b></button>
+      <button type="button" role="tab" data-mobile-view="state" aria-controls="statePanel" aria-selected="false"><b data-i18n="tabState">Registers</b></button>
+      <button type="button" role="tab" data-mobile-view="memory" aria-controls="memoryPanel" aria-selected="false"><b data-i18n="tabMemory">Memory</b></button>
       </div>
     </nav>
 
     <main class="page">
-      <section class="execution-toolbar panel card" aria-label="Execution controls">
+      <section class="execution-toolbar panel" aria-label="Execution controls">
         <div class="actions">
-          <button id="assembleBtn" class="button btn btn-primary primary"><span class="button-icon">⌘</span><span data-i18n="assemble">Assemble</span><kbd>Ctrl ↵</kbd></button>
-          <button id="stepBtn" class="button btn" disabled><span class="button-icon">▷</span><span data-i18n="step">Step</span><kbd>F6</kbd></button>
-          <button id="runBtn" class="button btn" disabled><span class="button-icon">▶</span><span data-i18n="run">Run</span><kbd>F5</kbd></button>
-          <button id="endBtn" class="button btn" disabled><span class="button-icon">⇥</span><span data-i18n="runToEnd">To end</span></button>
-          <button id="resetBtn" class="button btn icon-button" disabled aria-label="Reset" title="Reset"><span class="button-icon">↺</span><span class="button-text" data-i18n="reset">Reset</span></button>
-          <button id="shareBtn" class="button btn"><span class="button-icon">↗</span><span data-i18n="share">Share</span></button>
+          <button id="assembleBtn" class="button primary"><span class="button-icon">⌘</span><span data-i18n="assemble">Assemble</span><kbd>Ctrl ↵</kbd></button>
+          <button id="stepBtn" class="button" disabled><span class="button-icon">▷</span><span data-i18n="step">Step</span><kbd>F6</kbd></button>
+          <button id="runBtn" class="button" disabled><span class="button-icon">▶</span><span data-i18n="run">Run</span><kbd>F5</kbd></button>
+          <button id="endBtn" class="button" disabled><span class="button-icon">⇥</span><span data-i18n="runToEnd">To end</span></button>
+          <button id="resetBtn" class="button icon-button" disabled aria-label="Reset" title="Reset"><span class="button-icon">↺</span><span class="button-text" data-i18n="reset">Reset</span></button>
+          <button id="shareBtn" class="button"><span class="button-icon">↗</span><span data-i18n="share">Share</span></button>
         </div>
         <label class="speed-control"><span data-i18n="speed">Speed</span><input id="speed" type="range" min="1" max="12" value="1"><b id="speedValue">1</b><span data-i18n="instructionsPerTick">instruction / tick</span></label>
         <div id="status" class="status" role="status" aria-live="polite" data-i18n="initialStatus">Choose an example or write a program, then assemble it.</div>
       </section>
 
       <section class="workspace">
-        <section class="panel card editor-panel" id="editorPanel">
+        <section class="panel editor-panel" id="editorPanel">
           <div class="panel-heading">
-            <div class="heading-copy"><span class="section-kicker">01 <i>/</i> <span data-i18n="program">PROGRAM</span></span><h2 id="editorTitle">Assembly Code Editor</h2><span id="editorExecution" class="editor-execution">Not executing</span></div>
+            <div class="heading-copy"><h2 id="editorTitle">Assembly Code Editor</h2><span id="editorExecution" class="editor-execution">Not executing</span></div>
             <label class="sample-select" id="originLabel" hidden><span data-i18n="origin">Origin</span><input id="machineOrigin" value="0000" maxlength="4" spellcheck="false" aria-label="Origin address"></label>
             <label class="sample-select" id="sampleLabel"><span data-i18n="examples">Examples</span>
               <select id="sampleSelect" aria-label="Choose a sample">
@@ -84,9 +83,9 @@
           </div>
         </section>
 
-        <section class="panel card flow-panel" id="flowPanel" aria-label="Execution data path">
+        <section class="panel flow-panel" id="flowPanel" aria-label="Execution data path">
           <div class="panel-heading compact">
-            <div class="heading-copy"><span class="section-kicker">01 <i>/</i> <span data-i18n="dataPath">DATA PATH</span></span><h2 data-i18n="flowTitle">Data movement inside the CPU</h2></div>
+            <div class="heading-copy"><h2 data-i18n="flowTitle">Data movement inside the CPU</h2></div>
             <span class="flow-live"><i></i><span id="flowStep" data-i18n="waitingExecution">Ready to execute</span></span>
           </div>
           <div class="flow-map" dir="ltr">
@@ -121,9 +120,9 @@
         </section>
 
         <aside class="side-column">
-          <section class="panel card register-panel" id="statePanel">
+          <section class="panel register-panel" id="statePanel">
             <div class="panel-heading compact">
-              <div class="heading-copy"><span class="section-kicker">02 <i>/</i> <span data-i18n="state">STATE</span></span><h2 data-i18n="registersTitle">Registers Hub</h2></div>
+              <div class="heading-copy"><h2 data-i18n="registersTitle">Registers Hub</h2></div>
               <span id="cpuState" class="state-badge" data-i18n="stopped">Stopped</span>
             </div>
             <div class="register-grid">
@@ -152,20 +151,20 @@
               <form id="portForm">
                 <label><span data-i18n="port">Port</span><input id="portNumber" value="00" maxlength="2" dir="ltr" autocomplete="off" spellcheck="false"></label>
                 <label><span data-i18n="portValue">Value</span><input id="portInput" value="00" maxlength="2" dir="ltr" autocomplete="off" spellcheck="false"></label>
-                <button type="submit" class="button btn" data-i18n="setPort">Set</button>
+                <button type="submit" class="button" data-i18n="setPort">Set</button>
               </form>
               <div class="interrupts" dir="ltr">
-                <button type="button" class="button btn" data-interrupt="TRAP">TRAP</button>
-                <button type="button" class="button btn" data-interrupt="7.5">RST 7.5</button>
-                <button type="button" class="button btn" data-interrupt="6.5">RST 6.5</button>
-                <button type="button" class="button btn" data-interrupt="5.5">RST 5.5</button>
+                <button type="button" class="button" data-interrupt="TRAP">TRAP</button>
+                <button type="button" class="button" data-interrupt="7.5">RST 7.5</button>
+                <button type="button" class="button" data-interrupt="6.5">RST 6.5</button>
+                <button type="button" class="button" data-interrupt="5.5">RST 5.5</button>
               </div>
             </details>
           </section>
 
-          <section class="panel card memory-panel" id="memoryPanel">
+          <section class="panel memory-panel" id="memoryPanel">
             <div class="panel-heading compact">
-              <div class="heading-copy"><span class="section-kicker">03 <i>/</i> <span data-i18n="memory">MEMORY</span></span><h2 data-i18n="memoryTitle">Memory Glass Pane</h2></div>
+              <div class="heading-copy"><h2 data-i18n="memoryTitle">Memory Glass Pane</h2></div>
               <label class="address-input"><span data-i18n="address">Address</span><input id="memoryAddress" value="0000" maxlength="4" dir="ltr" aria-label="Memory address"></label>
             </div>
             <div class="memory-meta"><span data-i18n="memoryHint">64 KB · hexadecimal bytes</span><span class="memory-legend"><i></i><span data-i18n="programByte">Program</span><i></i><span data-i18n="currentAddress">Pointer</span></span></div>
@@ -175,24 +174,26 @@
       </section>
 
       <section class="lower-grid">
-        <section class="panel card listing-panel">
-          <div class="panel-heading compact"><div class="heading-copy"><span class="section-kicker">05 <i>/</i> <span data-i18n="program">PROGRAM</span></span><h2 data-i18n="listingTitle">Console · Instruction listing</h2></div><span id="programSize" class="muted-label" data-i18n="notAssembled">Not assembled</span></div>
+        <section class="panel listing-panel">
+          <div class="panel-heading compact"><div class="heading-copy"><h2 data-i18n="listingTitle">Console · Instruction listing</h2></div><span id="programSize" class="muted-label" data-i18n="notAssembled">Not assembled</span></div>
           <div id="listing" class="listing-empty" data-i18n="listingEmpty">Execution output and instruction bytes appear here after assembly.</div>
         </section>
-        <section class="panel card stack-panel">
-          <div class="panel-heading compact"><div class="heading-copy"><span class="section-kicker">06 <i>/</i> <span data-i18n="stack">STACK</span></span><h2 data-i18n="stackArea">Stack memory</h2></div><span id="stackPointer" class="mono-label">SP: FFFF</span></div>
+        <section class="panel stack-panel">
+          <div class="panel-heading compact"><div class="heading-copy"><h2 data-i18n="stackArea">Stack memory</h2></div><span id="stackPointer" class="mono-label">SP: FFFF</span></div>
           <div id="stackView" class="stack-view"></div>
         </section>
       </section>
 
     </main>
+    <maker-card class="maker" id="maker"></maker-card>
   </div>
   <script src="core.js"></script>
   <script src="lab-state.js"></script>
   <script src="i18n.js"></script>
   <script src="lab-arabic.js"></script>
   <script src="share.js"></script>
-  <script src="app.js?v=200"></script>
-  <script src="it-maker.js"></script>
+  <script src="app.js?v=210"></script>
+  <script src="pages.js"></script>
+  <script src="maker-card.js"></script>
 </body>
 </html>

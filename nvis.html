@@ -1,21 +1,29 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; frame-src 'none'">
   <title>KIT</title>
-  <link rel="stylesheet" href="nvis.css?v=7">
+  <meta name="theme-color" content="#241f30">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="nvis.css?v=210">
 </head>
 <body>
-  <header class="top">
-    <a class="back" href="index.html">Back</a>
-    <div>
-      <strong>KIT</strong>
-      <span>Advanced 8085 trainer</span>
+  <header class="bar">
+    <a class="brand" href="index.html"><span class="package" aria-hidden="true">8085</span>IT 8085</a>
+    <nav class="pages" aria-label="Pages">
+      <a href="index.html" data-nav="lab">المختبر</a>
+      <a href="learn.html" data-nav="lessons">الدروس</a>
+      <a href="nvis.html" data-nav="kit" aria-current="page">الكيت</a>
+      <a href="calculator.html" data-nav="calculator">الحاسبة</a>
+    </nav>
+    <div class="bar-end">
+      <a class="credit" href="#maker" data-nav="credit">تصميم وارث العوادي</a>
+      <button id="pageLanguage" type="button" lang="en">English</button>
     </div>
   </header>
-  <main class="board">
+  <main class="board" dir="ltr">
     <section class="module" aria-label="KIT display and keys">
       <i class="screw"></i><i class="screw"></i><i class="screw"></i><i class="screw"></i>
       <div class="lcd" aria-label="20 by 2 character display">
@@ -30,8 +38,12 @@
     <p id="note" class="note"></p>
     <section class="opcodes" id="opcodes" aria-label="Opcodes"></section>
   </main>
+  <maker-card class="maker" id="maker"></maker-card>
   <script src="core.js"></script>
+  <script src="i18n.js"></script>
   <script src="lab-state.js"></script>
   <script src="nvis.js?v=12"></script>
+  <script src="pages.js"></script>
+  <script src="maker-card.js"></script>
 </body>
 </html>

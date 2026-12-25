@@ -1,19 +1,28 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f4f1ea">
+  <meta name="theme-color" content="#241f30">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; frame-src 'none'">
   <title>8085 lessons</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="learn.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="learn.css?v=210">
 </head>
 <body>
-  <header class="top">
-    <a class="back" href="index.html" data-t="lab"></a>
-    <strong data-t="title"></strong>
-    <button id="language" type="button" class="plain"></button>
+  <header class="bar">
+    <a class="brand" href="index.html"><span class="package" aria-hidden="true">8085</span>IT 8085</a>
+    <nav class="pages" aria-label="Pages">
+      <a href="index.html" data-nav="lab">المختبر</a>
+      <a href="learn.html" data-nav="lessons" aria-current="page">الدروس</a>
+      <a href="nvis.html" data-nav="kit">الكيت</a>
+      <a href="calculator.html" data-nav="calculator">الحاسبة</a>
+    </nav>
+    <div class="bar-end">
+      <a class="credit" href="#maker" data-nav="credit">تصميم وارث العوادي</a>
+      <button id="language" type="button"></button>
+    </div>
   </header>
   <main>
     <nav aria-label="Lessons">
@@ -48,11 +57,14 @@
       </div>
     </section>
   </main>
+  <maker-card class="maker" id="maker"></maker-card>
   <script src="core.js"></script>
   <script src="i18n.js"></script>
   <script src="grader.js"></script>
   <script src="lessons.js"></script>
   <script src="share.js"></script>
   <script src="learn.js"></script>
+  <script src="pages.js"></script>
+  <script src="maker-card.js"></script>
 </body>
 </html>

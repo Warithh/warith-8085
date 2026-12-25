@@ -25,4 +25,6 @@ The assembler accepts `ORG`, `EQU`, `DB`, `DW`, `DS`, `END`, `$`, and numbers in
 
 There is no build step and nothing to install. Open `index.html`, or serve the folder. `npm test` runs the tests with Node 20 or later.
 
-`assets/vendor/` holds the MIT-licensed Tabler CSS.
+`theme.css` holds the colours, type and header that the four pages share. The fonts are Alexandria and JetBrains Mono, both under the SIL Open Font License (`assets/fonts/`).
+
+Designed and built by [Warith Al-Awadi](https://warithh.github.io/lof9x/).

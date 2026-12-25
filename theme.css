@@ -1,0 +1,50 @@
+/* Shared look of the four pages: a ceramic 8085 package with a gold lid, and the red digits of the trainer kit. */
+@font-face { font-family: Alexandria; src: url("assets/fonts/alexandria-arabic-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: Alexandria; src: url("assets/fonts/alexandria-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+:root {
+  color-scheme: light;
+  --ground: #dddbe3; --sheet: #fbfafc; --sunk: #efedf3; --line: #cbc7d4; --line-strong: #a9a4b6;
+  --ink: #1f1b29; --soft: #5a5468; --die: #241f30; --die-line: #453e56; --die-soft: #b3acc2;
+  --gold: #d6a63c; --gold-pale: #f7e8c2; --gold-ink: #6e4d05; --led: #ff6a5a;
+  --good: #1d6b45; --good-pale: #dcf0e4; --bad: #a92c25; --bad-pale: #f9e2df;
+  --radius: 6px;
+  --sans: Alexandria, "Segoe UI", Tahoma, sans-serif;
+  --mono: "JetBrains Mono", Alexandria, Consolas, monospace;
+  --maker-bg: var(--sheet); --maker-ink: var(--ink); --maker-soft: var(--soft); --maker-line: var(--line);
+  --maker-accent: var(--die); --maker-accent-ink: #fff; --maker-radius: var(--radius); --maker-font: var(--sans);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100dvh; color: var(--ink); background: var(--ground); font: 15px/1.6 var(--sans); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.bar { position: relative; z-index: 20; display: flex; align-items: center; gap: 8px 26px; min-height: 56px; padding: env(safe-area-inset-top) 20px 0; color: #fff; background: var(--die); }
+.bar .brand { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; color: inherit; font-size: 17px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.package { position: relative; display: grid; place-items: center; width: 42px; height: 22px; border-radius: 2px; color: var(--die); background: var(--gold); font: 700 12px/1 var(--mono); }
+.package::before, .package::after { position: absolute; inset-inline: 3px; height: 4px; background: repeating-linear-gradient(90deg, #e9e6f0 0 3px, transparent 3px 6.6px); content: ""; }
+.package::before { top: -5px; } .package::after { bottom: -5px; }
+.pages { display: flex; align-self: stretch; gap: 2px; }
+.pages a { display: inline-flex; align-items: center; min-height: 44px; border-bottom: 3px solid transparent; padding: 3px 13px 0; color: var(--die-soft); font-size: 15px; font-weight: 500; text-decoration: none; }
+.pages a:hover { color: #fff; }
+.pages a[aria-current] { border-color: var(--gold); color: #fff; }
+.bar-end { display: flex; align-items: center; gap: 10px; margin-inline-start: auto; }
+.credit { color: var(--die-soft); font-size: 13px; text-decoration: none; white-space: nowrap; }
+.credit:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.bar button { min-height: 40px; border: 1px solid var(--die-line); border-radius: var(--radius); padding: 5px 14px; color: #fff; background: none; font-size: 14px; }
+.bar button:hover { border-color: var(--die-soft); }
+.maker { width: min(1080px, 100% - 40px); margin: 40px auto 48px; }
+@media (max-width: 1000px) {
+  .bar { flex-wrap: wrap; row-gap: 4px; padding: calc(4px + env(safe-area-inset-top)) 14px 0; }
+  .bar .credit { display: none; }
+  .bar button { min-height: 44px; }
+  .pages { order: 3; flex: 1 0 100%; margin-inline: -14px; border-top: 1px solid var(--die-line); }
+  .pages a { flex: 1; justify-content: center; padding-inline: 4px; font-size: 14px; }
+  .maker { width: calc(100% - 24px); margin-block: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

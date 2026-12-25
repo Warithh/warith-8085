@@ -583,7 +583,9 @@
   });
   const opcodeList = document.querySelector("#opcodes");
   const opcodeTitle = document.createElement("h2");
-  opcodeTitle.textContent = "Opcodes";
+  const nameOpcodes = () => { opcodeTitle.textContent = Lang.current === "ar" ? "رموز التعليمات" : "Opcodes"; };
+  nameOpcodes();
+  document.addEventListener("languagechange", nameOpcodes);
   opcodeList.append(opcodeTitle);
   const sample = new Uint8Array(3);
   for (let op = 0; op < 256; op += 1) {

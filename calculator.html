@@ -1,32 +1,40 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f4f7fb">
+  <meta name="theme-color" content="#241f30">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; frame-src 'none'">
   <title>Calculator</title>
-  <link rel="stylesheet" href="calculator.css?v=182">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="calculator.css?v=210">
 </head>
 <body>
+  <header class="bar">
+    <a class="brand" href="index.html"><span class="package" aria-hidden="true">8085</span>IT 8085</a>
+    <nav class="pages" aria-label="Pages">
+      <a href="index.html" data-nav="lab">المختبر</a>
+      <a href="learn.html" data-nav="lessons">الدروس</a>
+      <a href="nvis.html" data-nav="kit">الكيت</a>
+      <a href="calculator.html" data-nav="calculator" aria-current="page">الحاسبة</a>
+    </nav>
+    <div class="bar-end">
+      <a class="credit" href="#maker" data-nav="credit">تصميم وارث العوادي</a>
+      <button id="pageLanguage" type="button" lang="en">English</button>
+    </div>
+  </header>
   <main class="sheet">
-    <header class="head">
-      <div>
-        <p class="kicker">HEX · 8 BIT</p>
-        <h1>Calculator</h1>
-        <p>Type two bytes, then choose the operation. The result and flags come from what you typed.</p>
-      </div>
-      <a class="back" href="index.html">Back</a>
-    </header>
+    <h1 data-t="title"></h1>
+    <p class="lead" data-t="lead"></p>
 
-    <div class="ops" role="group" aria-label="Operation">
+    <div class="ops" dir="ltr" role="group" aria-label="Operation">
       <button type="button" data-op="add" aria-pressed="true">+</button>
       <button type="button" data-op="sub" aria-pressed="false">−</button>
       <button type="button" data-op="mul" aria-pressed="false">×</button>
       <button type="button" data-op="div" aria-pressed="false">÷</button>
     </div>
 
-    <section class="sum" aria-label="Operands and result">
+    <section class="sum" dir="ltr" aria-label="Operands and result">
       <label class="field">
         <span>A</span>
         <input id="hexA" maxlength="2" spellcheck="false" autocomplete="off" autocapitalize="characters" placeholder="—" aria-label="First byte">
@@ -40,21 +48,25 @@
       </label>
       <b class="op">=</b>
       <div class="field result" aria-live="polite">
-        <span>Result</span>
+        <span data-t="result"></span>
         <strong id="hexResult">—</strong>
-        <small id="hexResultDec">Enter both bytes</small>
+        <small id="hexResultDec"></small>
       </div>
     </section>
 
     <p id="hexFull" class="full"></p>
-    <p id="hexWait" class="wait">Type both bytes. Each is one or two hex digits, such as 2A or FF.</p>
+    <p id="hexWait" class="wait"></p>
 
     <section class="details">
       <div id="hexBits" class="bit-board" dir="ltr" hidden></div>
       <div id="hexFlags" class="flags" aria-label="Flags"></div>
     </section>
   </main>
+  <maker-card class="maker" id="maker"></maker-card>
   <script src="core.js"></script>
-  <script src="calculator.js?v=180"></script>
+  <script src="i18n.js"></script>
+  <script src="calculator.js?v=210"></script>
+  <script src="pages.js"></script>
+  <script src="maker-card.js"></script>
 </body>
 </html>
