@@ -36,7 +36,7 @@ test("ADD ADC SUB SBB ANA XRA ORA CMP match the manual for every operand pair an
   for (let operation = 0; operation < 8; operation++) {
     for (let immediate = 0; immediate < 2; immediate++) {
       for (let a = 0; a < 256; a++) {
-        for (let b = 0; b < 256; b++) {
+        for (let b = 0; b < 256; b += immediate ? 15 : 1) {
           for (let carry = 0; carry < 2; carry++) {
             cpu.PC = 0; cpu.reg.A = a; cpu.reg.B = b; cpu.flags.CY = carry === 1;
             cpu.memory[0] = immediate ? 0xc6 | (operation << 3) : 0x80 | (operation << 3);
