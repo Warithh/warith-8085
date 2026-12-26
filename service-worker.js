@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "warith-8085-v2.1.0";
+const CACHE_NAME = "warith-8085-v2.1.1";
 const APP_SHELL = [
   "./",
   "./index.html",

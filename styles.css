@@ -36,7 +36,7 @@
 .editor-panel .heading-copy { flex: 1 1 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .editor-execution { color: var(--soft); font: 500 12px var(--mono); white-space: nowrap; }
 .editor-execution.active { color: var(--gold-ink); }
-.sample-select { flex: 1; display: flex; align-items: center; gap: 10px; color: var(--soft); font-size: 13px; }
+.sample-select { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; color: var(--soft); font-size: 13px; }
 .sample-select select, .sample-select input, .address-input input, .inputs input { min-height: 38px; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 4px 10px; color: var(--ink); background: var(--sheet); }
 .sample-select select { flex: 1; min-width: 0; }
 .sample-select input, .address-input input, .inputs input { width: 72px; font: 600 14px var(--mono); text-align: center; }
@@ -150,6 +150,11 @@
 @keyframes bus-flow { to { stroke-dashoffset: -30; } }
 @keyframes value-change { from { color: var(--die); background-color: var(--gold); } }
 
+@media (max-width: 1240px) {
+  .execution-toolbar { gap: 12px; }
+  .button { padding-inline: 11px; }
+  .button kbd { display: none; }
+}
 @media (max-width: 1000px) {
   .mobile-tabs { position: sticky; top: 0; z-index: 15; display: block; border-bottom: 1px solid var(--line); background: var(--sheet); }
   .mobile-tab-row { display: grid; grid-template-columns: repeat(4, 1fr); }
