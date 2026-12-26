@@ -16,6 +16,9 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* The scripts write the text in the chosen language, so wait for them instead of showing a half page that jumps. */
+html:not([data-ready]) :is(main, .maker, .mobile-tabs) { visibility: hidden; animation: show 0s 4s forwards; }
+@keyframes show { to { visibility: visible; } }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-height: 100dvh; color: var(--ink); background: var(--ground); font: 15px/1.6 var(--sans); }
 button, input, select, textarea { font: inherit; color: inherit; }

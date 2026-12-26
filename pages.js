@@ -16,6 +16,7 @@
   root.lang = Lang.current;
   label();
   new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ["lang"] });
+  root.dataset.ready = "";
   button?.addEventListener("click", () => {
     Lang.set(Lang.current === "ar" ? "en" : "ar");
     root.lang = Lang.current;
