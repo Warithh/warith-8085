@@ -1,4 +1,4 @@
-// The designer card shown in every project by Warith Al-Awadi.
+// A small text credit at the foot of every published project by Warith Al-Awadi. Text only, no picture.
 // <maker-card></maker-card> follows the page language; lang="ar" or lang="en" fixes it.
 // Colours come from the page through --maker-bg, --maker-ink, --maker-soft, --maker-line, --maker-accent,
 // --maker-accent-ink, --maker-radius, --maker-font and --maker-display.
@@ -6,27 +6,16 @@
   "use strict";
   if (!globalThis.customElements || customElements.get("maker-card")) return;
   const HOME = "https://warithh.github.io/lof9x/";
-  const here = document.currentScript ? document.currentScript.src : location.href;
   const TEXT = {
     ar: {
-      label: "تصميم وبرمجة", name: "وارث العوادي", other: "Warith Al-Awadi",
-      role: "أستاذ جامعي ومطوّر برمجيات محترف", place: "الكلية التقنية الهندسية، النجف، العراق",
-      facts: [
-        ["التخصص", "هندسة تقنيات شبكات الحاسوب"],
-        ["يبني", "منصات تعليم وامتحانات، وأنظمة كليات، وتطبيقات تعمل دون إنترنت"],
-        ["الأدوات", "Python, Flask, FastAPI, TypeScript, React, Flutter, Firebase"],
-      ],
-      site: "الموقع الشخصي", work: "كل المشاريع", home: HOME, projects: HOME + "projects.html", photo: "صورة وارث العوادي",
+      label: "تصميم وبرمجة", name: "وارث العوادي",
+      about: "أستاذ جامعي ومطوّر برمجيات، الكلية التقنية الهندسية، النجف.",
+      site: "الموقع الشخصي", work: "كل المشاريع", home: HOME, projects: HOME + "projects.html",
     },
     en: {
-      label: "Designed and built by", name: "Warith Al-Awadi", other: "وارث العوادي",
-      role: "University lecturer and professional software developer", place: "Engineering Technical College, Najaf, Iraq",
-      facts: [
-        ["Field", "Computer network technology engineering"],
-        ["Builds", "Teaching and exam platforms, college systems, and apps that work offline"],
-        ["Tools", "Python, Flask, FastAPI, TypeScript, React, Flutter, Firebase"],
-      ],
-      site: "Personal site", work: "All projects", home: HOME + "en/", projects: HOME + "en/projects.html", photo: "Portrait of Warith Al-Awadi",
+      label: "Designed and built by", name: "Warith Al-Awadi",
+      about: "University lecturer and software developer, Engineering Technical College, Najaf.",
+      site: "Personal site", work: "All projects", home: HOME + "en/", projects: HOME + "en/projects.html",
     },
   };
   const SOCIAL = [
@@ -37,42 +26,30 @@
   ];
   const CSS = `
 :host{display:block;container-type:inline-size;
-  --bg:var(--maker-bg,#fff);--ink:var(--maker-ink,#16181d);--soft:var(--maker-soft,#5b606b);--line:var(--maker-line,#d9dce3);
-  --accent:var(--maker-accent,#16181d);--accent-ink:var(--maker-accent-ink,#fff);--r:var(--maker-radius,14px);
-  color:var(--ink);font-family:var(--maker-font,inherit);font-size:16px;line-height:1.6;text-align:start}
+  --mk-bg:var(--maker-bg,#fff);--mk-ink:var(--maker-ink,#16181d);--mk-soft:var(--maker-soft,#5b606b);--mk-line:var(--maker-line,#d9dce3);
+  --mk-accent:var(--maker-accent,#16181d);--mk-r:var(--maker-radius,14px);
+  color:var(--mk-ink);font-family:var(--maker-font,inherit);font-size:14px;line-height:1.7;text-align:start}
 :host([hidden]){display:none}
 *{box-sizing:border-box}
-.card{display:grid;grid-template-columns:clamp(210px,30%,300px) minmax(0,1fr);overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
-.photo{position:relative;min-height:100%;background:var(--accent)}
-.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
-.photo img[hidden]{display:none}
-.body{display:flex;flex-direction:column;gap:18px;padding:clamp(20px,3.4cqi,36px)}
-p,dl,dd,dt,h2{margin:0}
-.label{color:var(--soft);font-size:14px}
-h2{font-family:var(--maker-display,inherit);font-size:clamp(28px,5.2cqi,46px);font-weight:700;line-height:1.2}
-.other{color:var(--soft);font-size:17px}
-.role{margin-top:8px;font-size:18px;font-weight:600}
-.place{color:var(--soft)}
-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 18px;border-top:1px solid var(--line);padding-top:16px;font-size:15px}
-dt{color:var(--soft)}
-.links{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto}
+.card{display:flex;align-items:center;justify-content:space-between;gap:8px 28px;border:1px solid var(--mk-line);border-radius:var(--mk-r);padding:12px 18px;background:var(--mk-bg)}
+.text{min-width:0}
+p{margin:0}
+.who span,.about{color:var(--mk-soft)}
+.who b{font-size:16px;font-weight:700}
+.links{display:flex;flex:none;align-items:center}
 a{color:inherit;text-decoration:none}
-.go{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:min(var(--r),10px);padding:6px 14px;font-size:15px;font-weight:600;white-space:nowrap}
-.go.first{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
-.go:hover,.icon:hover{border-color:currentColor}
-.icons{display:flex;gap:2px;margin-inline-start:auto}
-.icon{display:grid;place-items:center;width:44px;height:44px;border:1px solid transparent;border-radius:min(var(--r),10px)}
-.icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-@container (max-width:620px){
-  .card{grid-template-columns:minmax(0,1fr)}
-  .photo{min-height:0;aspect-ratio:5/4}
-  .photo img{object-position:50% 12%}
-  .body{gap:16px}
-  .go{flex:1 1 40%;justify-content:center}
-  .icons{margin-inline:auto}
-  dl{grid-template-columns:minmax(0,1fr);gap:0}
-  dd+dt{margin-top:8px}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font-weight:600;text-decoration:underline;text-decoration-color:var(--mk-soft);text-underline-offset:5px;white-space:nowrap}
+.go:hover{text-decoration-color:currentColor}
+.icons{display:flex}
+.icon{display:grid;place-items:center;width:44px;height:44px;color:var(--mk-soft)}
+.icon:hover{color:var(--mk-ink)}
+.icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+a:focus-visible{outline:3px solid var(--mk-accent);outline-offset:-2px;border-radius:6px}
+@container (max-width:820px){
+  .card{flex-direction:column;align-items:stretch;padding:12px 16px 6px}
+  .links{flex-wrap:wrap;margin-inline:-8px}
+  .go{padding:0 8px}
+  .icon{width:32px}
 }
 @media print{.links{display:none}}`;
   class MakerCard extends HTMLElement {
@@ -90,30 +67,20 @@ a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
       if (this.drawn === lang) return;
       this.drawn = lang;
       const t = TEXT[lang];
-      const facts = t.facts.map(([key, value]) => `<dt>${key}</dt><dd>${value}</dd>`).join("");
       const social = SOCIAL.map(([name, url, icon]) =>
         `<a class="icon" href="${url}" target="_blank" rel="noopener" aria-label="${name}" title="${name}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></a>`).join("");
       this.shadowRoot.innerHTML = `<style>${CSS}</style>
 <section class="card" dir="${lang === "ar" ? "rtl" : "ltr"}" lang="${lang}" aria-label="${t.label} ${t.name}">
-  <div class="photo"><img src="${new URL(this.getAttribute("photo") || "maker-portrait.webp", here)}" width="440" height="550" loading="lazy" decoding="async" alt="${t.photo}"></div>
-  <div class="body">
-    <div>
-      <p class="label">${t.label}</p>
-      <h2>${t.name}</h2>
-      <p class="other" lang="${lang === "ar" ? "en" : "ar"}"><bdi>${t.other}</bdi></p>
-      <p class="role">${t.role}</p>
-      <p class="place">${t.place}</p>
-    </div>
-    <dl>${facts}</dl>
-    <div class="links">
-      <a class="go first" href="${t.home}" target="_blank" rel="noopener">${t.site}</a>
-      <a class="go" href="${t.projects}" target="_blank" rel="noopener">${t.work}</a>
-      <span class="icons">${social}</span>
-    </div>
+  <div class="text">
+    <p class="who"><span>${t.label}</span> <b>${t.name}</b></p>
+    <p class="about">${t.about}</p>
+  </div>
+  <div class="links">
+    <a class="go" href="${t.home}" target="_blank" rel="noopener">${t.site}</a>
+    <a class="go" href="${t.projects}" target="_blank" rel="noopener">${t.work}</a>
+    <span class="icons">${social}</span>
   </div>
 </section>`;
-      const image = this.shadowRoot.querySelector("img");
-      image.addEventListener("error", () => { image.hidden = true; });
     }
   }
   customElements.define("maker-card", MakerCard);

@@ -1,6 +1,6 @@
 {
   "name": "warith-8085",
-  "version": "2.1.2",
+  "version": "2.1.3",
   "private": true,
   "description": "Intel 8085 learning lab: assembler, processor simulator, lessons and exercises",
   "author": "Warith Al-Awadi",
