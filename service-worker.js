@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "warith-8085-v2.1.3";
+const CACHE_NAME = "warith-8085-v2.1.4";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -24,7 +24,7 @@ const APP_SHELL = [
   "./core.js",
   "./theme.css",
   "./pages.js",
-  "./maker-card.js",
+  "./it-maker.js",
   "./assets/fonts/alexandria-arabic-wght-normal.woff2",
   "./assets/fonts/alexandria-latin-wght-normal.woff2",
   "./assets/fonts/jetbrains-mono-latin-wght-normal.woff2",

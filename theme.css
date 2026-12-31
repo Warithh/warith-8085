@@ -11,8 +11,6 @@
   --radius: 6px;
   --sans: Alexandria, "Segoe UI", Tahoma, sans-serif;
   --mono: "JetBrains Mono", Alexandria, Consolas, monospace;
-  --maker-bg: var(--sheet); --maker-ink: var(--ink); --maker-soft: var(--soft); --maker-line: var(--line);
-  --maker-accent: var(--die); --maker-accent-ink: #fff; --maker-radius: var(--radius); --maker-font: var(--sans);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -35,18 +33,18 @@ button { cursor: pointer; }
 .pages a:hover { color: #fff; }
 .pages a[aria-current] { border-color: var(--gold); color: #fff; }
 .bar-end { display: flex; align-items: center; gap: 10px; margin-inline-start: auto; }
-.credit { color: var(--die-soft); font-size: 13px; text-decoration: none; white-space: nowrap; }
-.credit:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.credit { color: var(--die-soft); }
 .bar button { min-height: 40px; border: 1px solid var(--die-line); border-radius: var(--radius); padding: 5px 14px; color: #fff; background: none; font-size: 14px; }
 .bar button:hover { border-color: var(--die-soft); }
-.maker { width: min(1080px, 100% - 40px); margin: 40px auto 48px; }
+/* the programmer line sits in the bar; on a narrow screen it moves to the end of the page */
+.maker { display: none; margin: 40px auto 48px; color: var(--soft); text-align: center; }
 @media (max-width: 1000px) {
   .bar { flex-wrap: wrap; row-gap: 4px; padding: calc(4px + env(safe-area-inset-top)) 14px 0; }
   .bar .credit { display: none; }
   .bar button { min-height: 44px; }
   .pages { order: 3; flex: 1 0 100%; margin-inline: -14px; border-top: 1px solid var(--die-line); }
   .pages a { flex: 1; justify-content: center; padding-inline: 4px; font-size: 14px; }
-  .maker { width: calc(100% - 24px); margin-block: 28px; }
+  .maker { display: block; margin-block: 28px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

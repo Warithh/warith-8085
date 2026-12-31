@@ -2,8 +2,8 @@
 (() => {
   "use strict";
   const TEXT = {
-    ar: { lab: "المختبر", lessons: "الدروس", kit: "الكيت", calculator: "الحاسبة", credit: "تصميم وارث العوادي", other: "English" },
-    en: { lab: "Lab", lessons: "Lessons", kit: "Kit", calculator: "Calculator", credit: "Designed by Warith Al-Awadi", other: "العربية" },
+    ar: { lab: "المختبر", lessons: "الدروس", kit: "الكيت", calculator: "الحاسبة", other: "English" },
+    en: { lab: "Lab", lessons: "Lessons", kit: "Kit", calculator: "Calculator", other: "العربية" },
   };
   const root = document.documentElement;
   const button = document.querySelector("#pageLanguage");
